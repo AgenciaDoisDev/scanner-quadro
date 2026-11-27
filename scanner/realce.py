@@ -5,6 +5,15 @@ from . import config
 from .preprocessamento import media_local
 
 
+def assimetria(f):
+    """γ = E[(f − μ)³] / σ³, o 3º momento padronizado dos tons (0 se a imagem for lisa)."""
+    f = np.asarray(f, dtype=float).ravel()
+    sigma = f.std()
+    if sigma < 1e-9:
+        return 0.0
+    return float(((f - f.mean()) ** 3).mean() / sigma ** 3)
+
+
 def e_quadro_negro(f):
     """Quadro negro/verde: a escrita (giz) é mais CLARA que o fundo.
 
@@ -15,11 +24,7 @@ def e_quadro_negro(f):
     brilho geral, que muda com a luz da sala (um quadro verde iluminado pode ter
     média acima de 100 e ainda ser quadro negro).
     """
-    f = np.asarray(f, dtype=float).ravel()
-    sigma = f.std()
-    if sigma < 1e-9:
-        return False
-    return float(((f - f.mean()) ** 3).mean() / sigma ** 3) > 0
+    return assimetria(f) > 0
 
 
 def corrigir_iluminacao(f, k=config.K_ILUMINACAO):

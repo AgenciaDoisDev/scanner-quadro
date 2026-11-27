@@ -200,7 +200,7 @@ else:
 st.divider()
 st.header("Etapas do pipeline")
 t = st.tabs(["1–3. Cinza e bordas", "4–5. Homografia", "6. Iluminação", "6. Binarização",
-             "7. Flood fill e blocos", "Matriz H e tempos"])
+             "7. Flood fill e blocos", "Cálculos"])
 with t[0]:
     a, b = st.columns(2)
     a.image(r["cinza"].astype(np.uint8), caption="Tons de cinza: f = 0,299R + 0,587G + 0,114B",
@@ -210,7 +210,7 @@ with t[1]:
     st.image(r["quadro_cor"], caption="Quadro retificado por warp inverso com H⁻¹ e interpolação bilinear",
              width="stretch")
 with t[2]:
-    st.image(r["claro"], caption="f̂ = 255 · min(1, f / b), com b = média 41×41 (fundo estimado)",
+    st.image(r["claro"], caption="f̂ = 255 · min(1, f / b); fundo b em duas passadas de média 41×41",
              width="stretch")
 with t[3]:
     st.image(255 * (1 - r["binaria"]), caption="Limiar adaptativo: média local 25×25 − C",
@@ -223,7 +223,32 @@ with t[4]:
     st.image(blocos_img, caption=f"{r['componentes']} componentes rotuladas por flood fill · "
              f"{r['manchas_removidas']} removidas · blocos em vermelho", width="stretch")
 with t[5]:
-    st.markdown("**Homografia H** (resolvida pelo sistema 8×8 com eliminação de Gauss)")
-    st.code(np.array2string(r["H"], precision=5, suppress_small=True))
+    # Os números abaixo são calculados na hora, para a foto enviada.
+    st.markdown("**1. Homografia** — sistema 8×8 (A h = b) resolvido por eliminação de Gauss")
+    st.code(np.array2string(r["H"], precision=5, suppress_small=True), language=None)
+    H = r["H"]
+    linhas_h = []
+    for nome_c, (x, y) in zip(["sup-esq", "sup-dir", "inf-dir", "inf-esq"], r["cantos"]):
+        xw, yw, w = H @ np.array([x, y, 1.0])                 # coordenadas homogêneas
+        linhas_h.append({"canto": nome_c, "na foto (x, y)": f"({x:.0f}, {y:.0f})",
+                         "H·[x, y, 1]ᵀ": f"({xw:.1f}, {yw:.1f}, {w:.4f})",
+                         "dividido por w": f"({xw / w:.1f}, {yw / w:.1f})"})
+    st.table(linhas_h)
+    st.caption(f"Cada canto vai para um canto do retângulo de {r['scan'].shape[1]} × "
+               f"{r['scan'].shape[0]} px. O warp inverso usa H⁻¹ para cada pixel do resultado.")
+
+    st.markdown("**2. Quadro branco ou negro** — assimetria dos tons")
+    st.latex(r"\gamma = \frac{E[(f-\mu)^3]}{\sigma^3} = " + f"{r['gamma']:+.2f}")
+    st.caption("γ < 0: a escrita é a cauda escura (quadro branco). γ > 0: cauda clara "
+               f"(quadro negro). Resultado: quadro {'negro' if r['quadro_negro'] else 'branco'}.")
+
+    n, L = r["n_tinta"], r["componentes"]
+    st.markdown("**3. Flood fill** — Teorema 3 (custo da recorrência)")
+    st.latex(rf"T = \sum_{{i=1}}^{{L}} (4\,n_i + 1) = 4n + L = 4 \cdot {n} + {L} = {4 * n + L}")
+    st.caption(f"{n} pixels de escrita em {L} componentes conexas (vizinhança-4). Pelo Teorema 3, "
+               f"a rotulação fez {4 * n + L} chamadas FF(p, V); o teste test_flood_fill_custo_4n_mais_1 "
+               f"confere a fórmula contando as chamadas. {r['manchas_removidas']} componentes saíram "
+               "como manchas.")
+
     st.markdown("**Tempo de cada etapa**")
     st.table({"etapa": list(r["tempos"]), "segundos": [f"{v:.2f}" for v in r["tempos"].values()]})

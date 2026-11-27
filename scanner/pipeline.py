@@ -8,7 +8,8 @@ from PIL import Image
 from . import config, ia
 from .geometria import ordenar_cantos, retangulo_destino, retificar
 from .preprocessamento import dilatar, sobel, suavizar, tons_de_cinza
-from .realce import binarizar_adaptativo, corrigir_iluminacao, e_quadro_negro, mascara_obstaculo
+from .realce import (assimetria, binarizar_adaptativo, corrigir_iluminacao, e_quadro_negro,
+                     mascara_obstaculo)
 from .segmentacao import limpar_manchas, separar_blocos
 
 
@@ -53,6 +54,7 @@ def processar_foto(rgb, cantos=None, usar_ia=True, apagar_obstaculos=True):
     r["tempos"]["homografia"] = t() - t0
 
     t0 = t()
+    r["gamma"] = assimetria(quadro)
     r["quadro_negro"] = e_quadro_negro(quadro)
     claro = corrigir_iluminacao(quadro)
     B = binarizar_adaptativo(claro)
@@ -60,6 +62,7 @@ def processar_foto(rgb, cantos=None, usar_ia=True, apagar_obstaculos=True):
     r["tempos"]["iluminação e binarização"] = t() - t0
 
     t0 = t()
+    r["n_tinta"] = int(B.sum())  # n do Teorema 3: pixels de escrita que o flood fill rotula
     limpa, n_comp, n_manchas, forte = limpar_manchas(B)
     r["obstaculo"] = None
     if apagar_obstaculos and not r["quadro_negro"]:

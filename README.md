@@ -9,6 +9,8 @@ em blocos e, no fim, uma IA gera o tema, o resumo e a explicação da aula.
 
 ## Instalação
 
+**Versão online (abre no celular):** _link do Streamlit Cloud_
+
 Requer Python 3.9 ou mais novo (testado no 3.9).
 
 ```bash
@@ -21,23 +23,28 @@ pip install -r requirements-dev.txt   # app + testes (só o app: requirements.tx
 ## Execução
 
 ```bash
-python gerar_amostra.py      # cria amostras/quadro_sintetico.jpg (foto de teste)
-streamlit run app.py         # abre o app no navegador
+streamlit run app.py         # abre o app no navegador (http://localhost:8501)
 ```
 
 Para usar pelo celular na mesma rede Wi-Fi, abra o endereço "Network URL" que o Streamlit mostra.
+A foto de teste `amostras/quadro_sintetico.jpg` já vem no repositório; `python gerar_amostra.py`
+a recria (precisa do OpenCV, que está em `requirements-dev.txt`). Há mais 16 fotos reais em
+`amostras/reais/`.
 
 ## Como usar
 
-1. Na barra lateral, envie a foto do quadro, tire pela câmera ou escolha a amostra de teste.
+1. No topo da página, envie a foto do quadro (no celular, o botão abre a câmera) ou escolha a
+   amostra de teste.
 2. Clique nos 4 cantos do quadro, em qualquer ordem. Errou? Use "Desfazer último ponto".
    Foto de perto, sem os cantos? Use "Usar a foto inteira".
 3. O quadro endireitado e limpo aparece embaixo, com os PDFs para baixar.
-4. A chave "Apagar pessoa ou objeto na frente" (barra lateral, ligada) tira do scan quem
-   estiver na frente de um quadro branco.
+4. A chave "Apagar pessoa ou objeto na frente do quadro" (ligada) tira do scan quem estiver
+   na frente de um quadro branco.
 5. O botão "Gerar resumo da aula com IA" pede tema, resumo e explicação (precisa da chave no `.env`).
 6. As abas "Etapas do pipeline" mostram cada passo: bordas, homografia, iluminação,
-   binarização, flood fill e a matriz H.
+   binarização e flood fill. A aba "Cálculos" mostra os números da foto enviada: a matriz H
+   levando cada canto ao retângulo, a assimetria γ que decide quadro branco ou negro e a
+   contagem do flood fill pelo Teorema 3 (4n + L chamadas).
 
 Se os cantos ficarem alinhados (det A = 0) ou formarem um quadro minúsculo, o app avisa
 e pede para marcar de novo.
