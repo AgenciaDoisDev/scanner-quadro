@@ -11,7 +11,7 @@ Este relatório propõe um sistema que transforma a foto torta de um quadro de a
 | Professores | Alberlan Lopes, Inácio Borges, Norberto Maciel |
 | Semestre | 2026.2 |
 | Entrega | 1 — Fase de Modelagem e Definição Teórica |
-| Integrantes | Artur Jansen Almeida de Souza; Davi Jansen Almeida de Souza; Luiz |
+| Integrantes | Artur Jansen Almeida de Souza; Davi Jansen Almeida de Souza; Luiz Henrique Figueredo Santos |
 
 ## 1. Situação-problema
 

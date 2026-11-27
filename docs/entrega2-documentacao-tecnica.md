@@ -1,6 +1,6 @@
 # A3 – Entrega 2: Documentação Técnica do Scanner de Quadro com IA
 
-04/11/2026 (revisada em 11/11/2026, após os testes com fotos reais)
+12/11/2026
 
 Este documento especifica como o Scanner de Quadro com IA será construído: arquitetura em seis módulos, pipeline de oito etapas, pseudocódigo dos algoritmos centrais e as bibliotecas adotadas. A fundamentação matemática de cada etapa está no relatório da Entrega 1.
 
@@ -11,7 +11,7 @@ Este documento especifica como o Scanner de Quadro com IA será construído: arq
 | Professores | Alberlan Lopes, Inácio Borges, Norberto Maciel |
 | Semestre | 2026.2 |
 | Entrega | 2 — Fase de Engenharia e Documentação Técnica |
-| Integrantes | Artur Jansen Almeida de Souza; Davi Jansen Almeida de Souza; Luiz |
+| Integrantes | Artur Jansen Almeida de Souza; Davi Jansen Almeida de Souza; Luiz Henrique Figueredo Santos |
 
 ## 1. Arquitetura do sistema
 

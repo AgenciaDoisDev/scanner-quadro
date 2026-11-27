@@ -7,7 +7,7 @@ Leia antes de mexer no código.
 
 Projeto A3 da disciplina **Estruturas Matemáticas e Computação Gráfica** (UNIFACS, 2026.2).
 Professores: Alberlan Lopes, Inácio Borges, Norberto Maciel.
-Grupo: Artur Jansen Almeida de Souza, Davi Jansen Almeida de Souza, Luiz.
+Grupo: Artur Jansen Almeida de Souza, Davi Jansen Almeida de Souza, Luiz Henrique Figueredo Santos.
 
 **Tema: Scanner de Quadro com IA.** O aluno fotografa o quadro da aula (torta, com reflexo,
 sombra e manchas). O sistema endireita o quadro (homografia), corrige a iluminação, binariza,
@@ -49,6 +49,9 @@ automática de cantos nem regras elaboradas sem o grupo pedir.
 - Quadro negro (realce.e_quadro_negro): assimetria γ > 0. Não voltar para "média < 100":
   quadro verde iluminado passa de 100.
 - Iluminação: fundo em duas passadas, b₁ = média(f), b = média(max(f, b₁)) (ideia do Luiz).
+- Pessoa/objeto na frente (realce.mascara_obstaculo, 27/11): só em quadro BRANCO; média numa janela
+  de (menor lado)/12 < 0,6 · P90 → apaga a tinta ali (+31 px). Em quadro negro o reflexo vira falso
+  positivo, por isso fica desligado. Densidade de tinta na binária NÃO separa pessoa de letra grande.
 - Streamlit para a interface (abre no navegador, inclusive no celular).
 - IA via SDK `anthropic` (ANTHROPIC_API_KEY no .env; modelo em MODELO_IA). Uma chamada só,
   com os blocos em ordem de leitura (ou o quadro inteiro se > 8 blocos), devolvendo JSON;
@@ -68,22 +71,27 @@ automática de cantos nem regras elaboradas sem o grupo pedir.
 - Blocos: imagem reduzida 4×, dilatação 25 × 51 px (mais larga na horizontal), rotulação,
   retângulos envolventes; descarta blocos com menos de 75 px de escrita forte.
 
-## Estado atual
+## Estado atual (27/11)
 
-- 18 testes passando (`python -m pytest -q`), comparando com OpenCV.
-- Testado com 11 fotos reais do Wikimedia Commons (`amostras/reais/`) + a sintética, com os
-  cantos marcados à mão: tipo de quadro certo em 12/12, < 1 s por foto.
+- 21 testes passando (`python -m pytest -q`), comparando com OpenCV; inclui cantos inválidos.
+- Instalação limpa pelo README testada (Python 3.9, requirements-dev.txt).
+- Testado com 16 fotos reais do Wikimedia Commons (`amostras/reais/`) + a sintética, com os
+  cantos marcados à mão: tipo de quadro certo em 17/17, nenhum erro, < 1 s por foto.
   Detalhes e limitações em docs/resultados-fotos-reais.md.
-- O clique nos cantos foi testado só com o AppTest do Streamlit, não num navegador de verdade.
+- App testado num Chrome de verdade (Playwright) em tela de computador e de celular (390 px):
+  cliques nos cantos, resultado, download do PDF e "desfazer" funcionam.
+- Cantos alinhados (det A = 0) ou quadro < LADO_MIN_QUADRO viram `pipeline.CantosInvalidos`,
+  que o app mostra como erro amigável. A foto do clique usa `use_column_width="always"`
+  ("auto" do componente não limita à largura da tela e cortava a foto no celular).
 - Falta testar com fotos dos quadros da UNIFACS.
-- **Resumo de IA não rodou de verdade** (só com cliente falso no teste).
+- IA testada de verdade em 27/11 (web_09, Ditadura Militar): transcrição e resumo corretos,
+  ~10 s, US$ 0,015 por resumo (Sonnet 5.5, esforço low). No app, a IA só roda no botão
+  "Gerar resumo" e fica em cache (mesma foto e cantos não pagam de novo).
 
 ## Próximos passos sugeridos
 
-1. Abrir o app no navegador e conferir o clique nos cantos (inclusive no celular).
-2. Rodar a IA com chave real e ajustar o prompt em `scanner/ia.py`.
-3. Pessoa na frente do quadro continua no scan.
-4. Entrega 4: relatório unificado (juntar docs/entrega1 e entrega2 + resultados), slides e vídeo.
+1. Pessoa na frente do quadro continua no scan.
+2. Entrega 4: relatório unificado (juntar docs/entrega1 e entrega2 + resultados), slides e vídeo.
 
 Divisão sugerida: Artur → preprocessamento/geometria; Davi → realce/segmentação; Luiz → IA, app, testes, README.
 

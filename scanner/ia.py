@@ -26,7 +26,9 @@ PROMPT = (
     '  "resumo": lista de 3 a 7 tópicos curtos com os pontos principais;\n'
     '  "explicacao": explicação didática em 2 a 4 parágrafos, como para um colega que '
     "faltou à aula, com um exemplo.\n"
-    "Se algum trecho estiver ilegível, escreva [ilegível] em vez de inventar."
+    "Se algum trecho estiver ilegível, escreva [ilegível] em vez de inventar. "
+    "Ignore blocos que sejam só rabiscos, manchas ou objetos (apagador, caneta) e não fale "
+    "em \"blocos\" na resposta."
 )
 
 
@@ -43,9 +45,16 @@ def _png_base64(imagem):
     return base64.standard_b64encode(buf.getvalue()).decode()
 
 
-def _chamar(cliente, modelo, conteudo, max_tokens=1500):
+def _chamar(cliente, modelo, conteudo, max_tokens=8000):
+    # Esforço "low": transcrever e resumir não precisa de raciocínio longo, e o raciocínio
+    # conta nos tokens pagos. max_tokens é só um teto: paga-se o que for usado.
     resp = cliente.messages.create(model=modelo, max_tokens=max_tokens,
+                                   output_config={"effort": config.ESFORCO_IA},
                                    messages=[{"role": "user", "content": conteudo}])
+    if resp.stop_reason == "max_tokens":
+        raise ValueError("a resposta da IA foi cortada (limite de tamanho)")
+    if resp.stop_reason == "refusal":
+        raise ValueError("a IA recusou esta imagem")
     return "".join(b.text for b in resp.content if getattr(b, "type", "") == "text").strip()
 
 
@@ -76,4 +85,4 @@ def resumir_com_ia(imagem_quadro, blocos, modelo=None):
     else:
         conteudo.append(_imagem(imagem_quadro))
     conteudo.append({"type": "text", "text": PROMPT})
-    return _extrair_json(_chamar(cliente, modelo, conteudo, max_tokens=3000))
+    return _extrair_json(_chamar(cliente, modelo, conteudo))

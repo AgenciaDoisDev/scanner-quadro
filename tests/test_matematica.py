@@ -157,3 +157,33 @@ def test_quadro_negro_pela_assimetria():
     # quadro verde iluminado: fundo em 120 (média > 100, a regra antiga errava), giz em 250
     verde_iluminado = np.where(branco > 100, 120.0, 250.0)
     assert verde_iluminado.mean() > 100 and e_quadro_negro(verde_iluminado)
+
+
+# ---------------------------------------------------------------- cantos marcados errado
+
+@pytest.mark.parametrize("cantos", [
+    [(500, 500)] * 4,                                   # 4 cliques no mesmo ponto
+    [(100, 100), (300, 300), (500, 500), (700, 700)],   # 4 cliques na mesma reta
+    [(500, 500), (503, 500), (503, 503), (500, 503)],   # quadro de 3 px
+])
+def test_cantos_invalidos_viram_aviso(cantos):
+    """Cantos alinhados (det A = 0) ou quadro minúsculo: erro claro, não um travamento."""
+    from scanner.pipeline import CantosInvalidos, processar_foto
+    rgb = np.full((600, 800, 3), 200, np.uint8)
+    with pytest.raises(CantosInvalidos):
+        processar_foto(rgb, cantos=np.array(cantos, float), usar_ia=False)
+
+
+def test_pessoa_na_frente_e_apagada_e_escrita_fica():
+    """Quadro branco com linhas de escrita finas e um 'corpo' grande e escuro na frente."""
+    from scanner.pipeline import processar_foto
+    q = np.full((600, 900), 225.0)
+    for y in range(80, 520, 60):
+        q[y:y + 3, 60:500] = 40                       # escrita: traços finos
+    q[150:600, 600:820] = 50                          # pessoa: região grande e escura
+    rgb = np.repeat(q[..., None], 3, axis=2).astype(np.uint8)
+    com = processar_foto(rgb, usar_ia=False)
+    sem = processar_foto(rgb, usar_ia=False, apagar_obstaculos=False)
+    assert sem["limpa"][150:600, 600:820].sum() > 0   # sem a regra, a pessoa aparece
+    assert com["limpa"][170:580, 620:800].sum() == 0  # com a regra, some
+    assert com["limpa"][:, 60:500].sum() == sem["limpa"][:, 60:500].sum()  # escrita intacta

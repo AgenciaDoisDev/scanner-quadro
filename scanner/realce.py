@@ -41,3 +41,17 @@ def corrigir_iluminacao(f, k=config.K_ILUMINACAO):
 def binarizar_adaptativo(f, m=config.M_BINARIZACAO, C=config.C_BINARIZACAO):
     """B(x,y) = 1 se f̂(x,y) < média_local_m×m(x,y) − C  (1 = escrita, 0 = fundo)."""
     return (f < media_local(f, m) - C).astype(np.uint8)
+
+
+def mascara_obstaculo(f, fracao=config.JANELA_OBSTACULO, limiar=config.LIMIAR_OBSTACULO):
+    """Pessoa ou objeto na frente de um quadro BRANCO: região grande e escura.
+
+    A escrita é feita de traços finos; numa janela grande (lado/12) a média dela fica
+    perto do branco do quadro. Uma pessoa continua escura mesmo depois da média:
+        m = média_k×k(f),   obstáculo = { p : m(p) < limiar · P90(m) }
+    onde P90(m) é o brilho do quadro limpo. Devolve a máscara (True = obstáculo).
+    """
+    f = np.asarray(f, dtype=float)
+    k = max(41, (min(f.shape) // fracao) | 1)
+    m = media_local(f, k)
+    return m < limiar * np.percentile(m, 90)

@@ -1,7 +1,7 @@
 # Scanner de Quadro com IA
 
 Projeto A3 — Estruturas Matemáticas e Computação Gráfica (UNIFACS, 2026.2)
-Artur Jansen Almeida de Souza · Davi Jansen Almeida de Souza · Luiz
+Artur Jansen Almeida de Souza · Davi Jansen Almeida de Souza · Luiz Henrique Figueredo Santos
 
 O aluno tira uma foto do quadro (torta, com reflexo e manchas). O sistema endireita o quadro
 por homografia, corrige a iluminação, binariza, remove manchas com flood fill, separa o conteúdo
@@ -9,7 +9,7 @@ em blocos e, no fim, uma IA gera o tema, o resumo e a explicação da aula.
 
 ## Instalação
 
-Requer Python 3.10 ou mais novo.
+Requer Python 3.9 ou mais novo (testado no 3.9).
 
 ```bash
 python -m venv .venv
@@ -27,6 +27,21 @@ streamlit run app.py         # abre o app no navegador
 
 Para usar pelo celular na mesma rede Wi-Fi, abra o endereço "Network URL" que o Streamlit mostra.
 
+## Como usar
+
+1. Na barra lateral, envie a foto do quadro, tire pela câmera ou escolha a amostra de teste.
+2. Clique nos 4 cantos do quadro, em qualquer ordem. Errou? Use "Desfazer último ponto".
+   Foto de perto, sem os cantos? Use "Usar a foto inteira".
+3. O quadro endireitado e limpo aparece embaixo, com os PDFs para baixar.
+4. A chave "Apagar pessoa ou objeto na frente" (barra lateral, ligada) tira do scan quem
+   estiver na frente de um quadro branco.
+5. O botão "Gerar resumo da aula com IA" pede tema, resumo e explicação (precisa da chave no `.env`).
+6. As abas "Etapas do pipeline" mostram cada passo: bordas, homografia, iluminação,
+   binarização, flood fill e a matriz H.
+
+Se os cantos ficarem alinhados (det A = 0) ou formarem um quadro minúsculo, o app avisa
+e pede para marcar de novo.
+
 ### Resumo com IA (opcional)
 
 Copie `.env.example` para `.env` e preencha `ANTHROPIC_API_KEY`. Sem a chave, o app funciona
@@ -40,12 +55,16 @@ python -m pytest -q
 ```
 
 Os testes comparam as funções feitas pelo grupo com as equivalentes do OpenCV
-(convolução, média local, homografia, warp e rotulação) e conferem o Teorema 3 (custo 4n + 1 do flood fill).
+(convolução, média local, homografia, warp e rotulação), conferem o Teorema 3 (custo 4n + 1
+do flood fill), a limpeza de manchas, a correção de iluminação e o aviso de cantos inválidos.
+
+O teste com 17 fotos reais de quadros está em `docs/resultados-fotos-reais.md`.
 
 ## Documentação
 
 - `docs/entrega1-relatorio.pdf`: situação-problema e modelagem matemática
 - `docs/entrega2-documentacao-tecnica.pdf`: arquitetura, pipeline, pseudocódigo e bibliotecas
+- `docs/resultados-fotos-reais.md`: teste com fotos reais (imagens em `docs/resultados/`)
 - `docs/diretrizes-A3.pdf`: diretrizes do professor
 - `CLAUDE.md`: contexto do projeto e decisões tomadas
 - `RESUMO-DA-CONVERSA.md`: histórico completo do planejamento

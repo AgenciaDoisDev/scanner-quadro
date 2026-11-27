@@ -15,12 +15,14 @@ class _Bloco:
 
 
 class _Mensagens:
-    def __init__(self):
+    def __init__(self, parada="end_turn"):
         self.chamadas = []
+        self.parada = parada
 
-    def create(self, model, max_tokens, messages):
+    def create(self, model, max_tokens, messages, output_config=None):
         self.chamadas.append(messages)
-        return types.SimpleNamespace(content=[_Bloco(
+        self.output_config = output_config
+        return types.SimpleNamespace(stop_reason=self.parada, content=[_Bloco(
             'Claro! {"transcricao": "x\' = x + tx", "tema": "Transformações no plano", '
             '"resumo": ["Translação"], "explicacao": "Somar tx desloca o ponto."}')])
 
@@ -42,3 +44,15 @@ def test_resumir_com_ia(monkeypatch):
     conteudo = msgs.chamadas[0][0]["content"]
     assert [c["type"] for c in conteudo] == ["text", "image", "text", "image", "text"]
     assert "ilegível" in conteudo[-1]["text"]
+    assert msgs.output_config == {"effort": "low"}  # esforço baixo: gasta menos
+
+
+def test_resposta_cortada_vira_erro_claro(monkeypatch):
+    import pytest
+    msgs = _Mensagens(parada="max_tokens")
+    falso = types.ModuleType("anthropic")
+    falso.Anthropic = lambda: types.SimpleNamespace(messages=msgs)
+    monkeypatch.setitem(sys.modules, "anthropic", falso)
+    img = np.full((50, 80), 255, np.uint8)
+    with pytest.raises(ValueError, match="cortada"):
+        ia.resumir_com_ia(img, [((0, 0, 50, 80), img)])

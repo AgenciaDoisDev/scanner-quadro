@@ -9,7 +9,8 @@ from streamlit_image_coordinates import streamlit_image_coordinates
 
 from scanner.captura import carregar
 from scanner.geometria import ordenar_cantos
-from scanner.pipeline import gerar_pdf, processar_foto
+from scanner import ia
+from scanner.pipeline import CantosInvalidos, gerar_pdf, processar_foto
 
 # cantos do quadro na amostra sintética (gerada por gerar_amostra.py)
 CANTOS_AMOSTRA = [(232, 173), (1416, 256), (1346, 1061), (177, 959)]
@@ -45,7 +46,9 @@ with st.sidebar:
             arquivo = open(caminho, "rb")
         else:
             st.warning("Rode `python gerar_amostra.py` para criar a amostra.")
-    usar_ia = st.toggle("Gerar resumo com IA", value=True)
+    apagar = st.toggle("Apagar pessoa ou objeto na frente", value=True,
+                       help="Só em quadro branco. A escrita que a pessoa tapava não aparece na foto, "
+                            "então some junto.")
     st.divider()
     st.markdown("**Pipeline**\n\n1. Tons de cinza\n2. Gaussiano 3×3\n3. Sobel\n4. Cantos (clique)\n"
                 "5. Homografia\n6. Iluminação + binarização\n7. Flood fill\n8. IA")
@@ -55,7 +58,11 @@ if arquivo is None:
     st.stop()
 
 dados = arquivo.read()
-rgb = carregar(dados)
+try:
+    rgb = carregar(dados)
+except Exception:
+    st.error("Não consegui abrir essa imagem. Envie uma foto em JPG ou PNG.")
+    st.stop()
 alt, larg = rgb.shape[:2]
 
 # ------------------------------------------------------------- etapa 4: cantos marcados pelo usuário
@@ -69,7 +76,7 @@ pontos = st.session_state.pontos
 
 st.subheader("1. Marque os 4 cantos do quadro")
 st.caption("Clique nos 4 cantos, em qualquer ordem. Eles definem a homografia que endireita o quadro.")
-LARG_TELA = 800
+LARG_TELA = 1000
 escala = LARG_TELA / larg
 previa = Image.fromarray(rgb).resize((LARG_TELA, round(alt * escala)))
 d = ImageDraw.Draw(previa)
@@ -80,7 +87,12 @@ if len(pts) == 4:
 for x, y in pts:
     d.ellipse((x - 7, y - 7, x + 7, y + 7), outline=(255, 40, 40), width=3)
 
-clique = streamlit_image_coordinates(previa, key="cantos")
+# A chave muda com a foto: assim o componente começa vazio e não traz o último clique
+# da foto anterior.
+# "always": a foto ocupa a largura da coluna (cabe no celular); o clique volta para a escala
+# da foto original por clique["width"], a largura em que ela apareceu.
+clique = streamlit_image_coordinates(previa, key=f"cantos_{chave_foto}", use_column_width="always",
+                                     image_format="JPEG", jpeg_quality=85)
 if clique and clique != st.session_state.ultimo_clique:
     st.session_state.ultimo_clique = clique
     if len(pontos) < 4:
@@ -100,17 +112,30 @@ if c3.button("Usar a foto inteira", width="stretch"):
     st.rerun()
 
 if len(pontos) < 4:
-    st.info(f"Faltam {4 - len(pontos)} canto(s).")
+    falta = 4 - len(pontos)
+    st.info("Falta 1 canto." if falta == 1 else f"Faltam {falta} cantos.")
     st.stop()
 
 
 @st.cache_data(show_spinner=False)
-def rodar(dados, cantos, usar_ia):
-    return processar_foto(carregar(dados), cantos=np.array(cantos), usar_ia=usar_ia)
+def rodar(dados, cantos, apagar=True):
+    return processar_foto(carregar(dados), cantos=np.array(cantos), usar_ia=False,
+                          apagar_obstaculos=apagar)
 
 
-with st.spinner("Processando…"):
-    r = rodar(dados, tuple(pontos), usar_ia)
+@st.cache_data(show_spinner=False)
+def resumir(dados, cantos, apagar=True):
+    """Chama a IA (pago). Fica em cache: a mesma foto com os mesmos cantos não paga de novo."""
+    r = rodar(dados, cantos, apagar)
+    return ia.resumir_com_ia(r["claro"], r["blocos"])
+
+
+try:
+    with st.spinner("Processando…"):
+        r = rodar(dados, tuple(pontos), apagar)
+except CantosInvalidos as e:
+    st.error(str(e))
+    st.stop()
 
 st.divider()
 st.subheader("2. Resultado")
@@ -127,7 +152,8 @@ c1.subheader("Foto original")
 c1.image(original, caption="Em vermelho: cantos marcados", width="stretch")
 c2.subheader("Quadro tratado")
 c2.image(r["scan"], caption=f"{r['manchas_removidas']} manchas removidas · "
-         f"{len(r['blocos'])} blocos de conteúdo", width="stretch")
+         f"{len(r['blocos'])} blocos de conteúdo"
+         + (" · pessoa/objeto apagado" if r.get("obstaculo") is not None else ""), width="stretch")
 
 b1, b2 = st.columns(2)
 b1.download_button("⬇️ Baixar PDF (escaneado)", gerar_pdf(r["scan"]), "quadro.pdf",
@@ -135,17 +161,33 @@ b1.download_button("⬇️ Baixar PDF (escaneado)", gerar_pdf(r["scan"]), "quadr
 b2.download_button("⬇️ Baixar PDF (tons de cinza)", gerar_pdf(r["claro"]), "quadro_cinza.pdf",
                    "application/pdf", width="stretch")
 
-# ------------------------------------------------------------- resumo da IA
-if r["ia"]:
-    st.divider()
-    st.header(f"🎓 {r['ia'].get('tema', 'Resumo da aula')}")
-    st.subheader("Resumo")
-    for item in r["ia"].get("resumo", []):
-        st.markdown(f"- {item}")
-    st.subheader("Explicação")
-    st.write(r["ia"].get("explicacao", ""))
-    with st.expander("Transcrição do quadro"):
-        st.text(r["ia"].get("transcricao", ""))
+# ------------------------------------------------------------- resumo da IA (só quando pedido)
+st.divider()
+pedido = (chave_foto, tuple(pontos))
+if not ia.disponivel():
+    st.info("Resumo com IA desligado: configure ANTHROPIC_API_KEY no arquivo .env.")
+elif not r["blocos"]:
+    st.info("Não há escrita para resumir.")
+elif st.session_state.get("pedido_ia") != pedido:
+    if st.button("🎓 Gerar resumo da aula com IA", type="primary"):
+        st.session_state.pedido_ia = pedido
+        st.rerun()
+else:
+    try:
+        with st.spinner("A IA está lendo o quadro…"):
+            resultado = resumir(dados, tuple(pontos), apagar)
+    except Exception as e:  # rede, chave inválida, resposta cortada ou fora do formato
+        st.error(f"Resumo indisponível: {e}")
+    else:
+        st.header(f"🎓 {resultado.get('tema', 'Resumo da aula')}")
+        st.subheader("Resumo")
+        itens = resultado.get("resumo", [])
+        for item in [itens] if isinstance(itens, str) else itens:
+            st.markdown(f"- {item}")
+        st.subheader("Explicação")
+        st.write(resultado.get("explicacao", ""))
+        with st.expander("Transcrição do quadro"):
+            st.text(resultado.get("transcricao", ""))
 
 # ------------------------------------------------------------- etapas (demonstração)
 st.divider()

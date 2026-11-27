@@ -10,7 +10,7 @@ O `CLAUDE.md` traz a versão curta, que o Claude lê sozinho ao abrir a pasta.
 
 - Disciplina: **Estruturas Matemáticas e Computação Gráfica**, UNIFACS, 2026.2.
 - Professores: Alberlan Lopes, Inácio Borges, Norberto Maciel.
-- Grupo (máx. 3): **Artur Jansen Almeida de Souza**, **Davi Jansen Almeida de Souza**, **Luiz**.
+- Grupo (máx. 3): **Artur Jansen Almeida de Souza**, **Davi Jansen Almeida de Souza**, **Luiz Henrique Figueredo Santos**.
 - Situação em 04/11: grupo montado, sem tema. O prazo do tema (22/10) e o da Entrega 1 (29/10) já tinham passado.
 - Diretrizes do professor: `docs/diretrizes-A3.pdf`.
 
