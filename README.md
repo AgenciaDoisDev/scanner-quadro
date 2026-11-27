@@ -9,7 +9,7 @@ em blocos e, no fim, uma IA gera o tema, o resumo e a explicação da aula.
 
 ## Instalação
 
-**Versão online (abre no celular):** _link do Streamlit Cloud_
+**Versão online (abre no celular):** https://scanner-quadro.streamlit.app
 
 Requer Python 3.9 ou mais novo (testado no 3.9).
 
