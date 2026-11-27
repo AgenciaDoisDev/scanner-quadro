@@ -32,29 +32,35 @@ st.set_page_config(page_title="Scanner de Quadro com IA", page_icon="📝", layo
 st.title("📝 Scanner de Quadro com IA")
 st.caption("Projeto A3 — Estruturas Matemáticas e Computação Gráfica · UNIFACS 2026.2")
 
-with st.sidebar:
-    st.header("Foto do quadro")
-    modo = st.radio("Origem", ["Enviar arquivo", "Câmera", "Amostra de teste"])
-    arquivo = None
-    if modo == "Enviar arquivo":
-        arquivo = st.file_uploader("Foto (JPG ou PNG)", type=["jpg", "jpeg", "png"])
-    elif modo == "Câmera":
-        arquivo = st.camera_input("Tire a foto do quadro")
+# A escolha da foto fica no topo da página (não na barra lateral): no celular a barra
+# lateral vem escondida e a pessoa não acharia onde enviar a foto.
+st.subheader("Foto do quadro")
+modo = st.radio("Origem", ["Enviar ou tirar foto", "Câmera do navegador", "Amostra de teste"],
+                horizontal=True, label_visibility="collapsed")
+arquivo = None
+if modo == "Enviar ou tirar foto":
+    arquivo = st.file_uploader("No celular, toque em “Browse files” e escolha a câmera ou a galeria.",
+                               type=["jpg", "jpeg", "png"])
+elif modo == "Câmera do navegador":
+    st.caption("A câmera do navegador tira foto em resolução baixa. Para letra pequena, "
+               "prefira “Enviar ou tirar foto”.")
+    arquivo = st.camera_input("Tire a foto do quadro")
+else:
+    caminho = os.path.join("amostras", "quadro_sintetico.jpg")
+    if os.path.exists(caminho):
+        arquivo = open(caminho, "rb")
     else:
-        caminho = os.path.join("amostras", "quadro_sintetico.jpg")
-        if os.path.exists(caminho):
-            arquivo = open(caminho, "rb")
-        else:
-            st.warning("Rode `python gerar_amostra.py` para criar a amostra.")
-    apagar = st.toggle("Apagar pessoa ou objeto na frente", value=True,
-                       help="Só em quadro branco. A escrita que a pessoa tapava não aparece na foto, "
-                            "então some junto.")
-    st.divider()
+        st.warning("Rode `python gerar_amostra.py` para criar a amostra.")
+apagar = st.toggle("Apagar pessoa ou objeto na frente do quadro", value=True,
+                   help="Só em quadro branco. A escrita que a pessoa tapava não aparece na foto, "
+                        "então some junto.")
+
+with st.sidebar:
     st.markdown("**Pipeline**\n\n1. Tons de cinza\n2. Gaussiano 3×3\n3. Sobel\n4. Cantos (clique)\n"
                 "5. Homografia\n6. Iluminação + binarização\n7. Flood fill\n8. IA")
 
 if arquivo is None:
-    st.info("Envie a foto de um quadro pela barra lateral (ou use a amostra de teste).")
+    st.info("Envie ou tire a foto de um quadro (ou escolha a amostra de teste).")
     st.stop()
 
 dados = arquivo.read()
@@ -74,6 +80,7 @@ if st.session_state.get("foto") != chave_foto:
     st.session_state.pontos = list(CANTOS_AMOSTRA) if modo == "Amostra de teste" else []
 pontos = st.session_state.pontos
 
+st.divider()
 st.subheader("1. Marque os 4 cantos do quadro")
 st.caption("Clique nos 4 cantos, em qualquer ordem. Eles definem a homografia que endireita o quadro.")
 LARG_TELA = 1000
