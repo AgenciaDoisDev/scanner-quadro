@@ -55,7 +55,8 @@ automática de cantos nem regras elaboradas sem o grupo pedir.
   positivo, por isso fica desligado. Densidade de tinta na binária NÃO separa pessoa de letra grande.
 - Streamlit para a interface (abre no navegador, inclusive no celular). Sem barra lateral e sem abas
   de etapas (as imagens das etapas ficam nos slides); "Cálculos desta foto" é um expander no fim.
-  O resumo da IA pode ser baixado (.txt/.md) ou copiado (st.code).
+  O resumo da IA: "Baixar resumo (PDF)" (componentes/resumo_pdf.py, fpdf2, símbolos trocados por
+  texto latino) e "Copiar resumo" (componentes/copiar.py, Clipboard API com fallback execCommand).
 - IA via SDK `anthropic` (ANTHROPIC_API_KEY no .env; modelo em MODELO_IA). Uma chamada só,
   com os blocos em ordem de leitura (ou o quadro inteiro se > 8 blocos), devolvendo JSON;
   o prompt pede "[ilegível]" em vez de inventar (ideia do Luiz). Sem chave, só o resumo desliga.

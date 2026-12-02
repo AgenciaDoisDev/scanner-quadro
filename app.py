@@ -6,6 +6,8 @@ import streamlit as st
 from PIL import Image, ImageDraw
 
 from componentes.clique_foto import clique_foto
+from componentes.copiar import botao_copiar
+from componentes.resumo_pdf import pdf_do_resumo
 
 from scanner.captura import carregar
 from scanner.geometria import ordenar_cantos
@@ -189,19 +191,13 @@ b2.download_button("Baixar PDF (tons de cinza)", data=gerar_pdf(r["claro"]), fil
                    mime="application/pdf", icon=":material/picture_as_pdf:", width="stretch")
 
 # ------------------------------------------------------------- resumo da IA (só quando pedido)
-def textos_do_resumo(res):
-    """Resumo da IA em texto simples e em Markdown (para baixar ou copiar)."""
-    tema = res.get("tema", "Resumo da aula")
+def texto_do_resumo(res):
+    """Resumo da IA em texto simples, para copiar."""
     itens = res.get("resumo", [])
     itens = [itens] if isinstance(itens, str) else list(itens)
-    explicacao = res.get("explicacao", "")
-    transcricao = res.get("transcricao", "")
-    texto = (f"{tema}\n\nRESUMO\n" + "\n".join(f"- {i}" for i in itens)
-             + f"\n\nEXPLICAÇÃO\n{explicacao}\n\nTRANSCRIÇÃO DO QUADRO\n{transcricao}\n")
-    markdown = (f"# {tema}\n\n## Resumo\n\n" + "\n".join(f"- {i}" for i in itens)
-                + f"\n\n## Explicação\n\n{explicacao}\n\n## Transcrição do quadro\n\n```\n{transcricao}\n```\n"
-                + "\n_Gerado pelo Scanner de Quadro com IA._\n")
-    return texto, markdown
+    return (f"{res.get('tema', 'Resumo da aula')}\n\nRESUMO\n" + "\n".join(f"- {i}" for i in itens)
+            + f"\n\nEXPLICAÇÃO\n{res.get('explicacao', '')}"
+            + f"\n\nTRANSCRIÇÃO DO QUADRO\n{res.get('transcricao', '')}\n")
 
 
 st.divider()
@@ -231,16 +227,13 @@ else:
         with st.expander("Transcrição do quadro", icon=":material/notes:"):
             st.text(resultado.get("transcricao", ""))
 
-        # exportar e copiar o resumo
-        texto, markdown = textos_do_resumo(resultado)
+        # baixar em PDF ou copiar o resumo
         e1, e2 = st.columns(2)
-        e1.download_button("Baixar resumo (.txt)", data=texto.encode("utf-8"), file_name="resumo-da-aula.txt",
-                           mime="text/plain", icon=":material/description:", width="stretch")
-        e2.download_button("Baixar resumo (.md)", data=markdown.encode("utf-8"), file_name="resumo-da-aula.md",
-                           mime="text/markdown", icon=":material/article:", width="stretch")
-        with st.expander("Copiar o resumo", icon=":material/content_copy:"):
-            st.caption("Use o botão de copiar no canto do quadro abaixo.")
-            st.code(texto, language=None, wrap_lines=True)
+        e1.download_button("Baixar resumo (PDF)", data=pdf_do_resumo(resultado, r["scan"]),
+                           file_name="resumo-da-aula.pdf", mime="application/pdf",
+                           icon=":material/picture_as_pdf:", width="stretch")
+        with e2:
+            botao_copiar(texto_do_resumo(resultado))
 
 # ------------------------------------------------------------- cálculos desta foto
 # As imagens de cada etapa ficam nos slides; aqui só os números, calculados na hora.
