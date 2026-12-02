@@ -98,8 +98,19 @@ for x, y in pts:
 # da foto anterior.
 # "always": a foto ocupa a largura da coluna (cabe no celular); o clique volta para a escala
 # da foto original por clique["width"], a largura em que ela apareceu.
-clique = streamlit_image_coordinates(previa, key=f"cantos_{chave_foto}", use_column_width="always",
-                                     image_format="JPEG", jpeg_quality=85)
+# Numa tela grande a foto não pode ocupar a largura toda, senão fica mais alta que a tela e
+# não dá para ver os 4 cantos sem rolar (projetor, monitor grande). A largura vira uma fração que deixa a altura
+# da foto em ~40% da largura da página (foto em pé fica mais estreita). No celular as colunas
+# do Streamlit se empilham e a foto volta a ocupar a tela toda.
+fracao = min(1.0, 0.40 * larg / alt)
+if fracao < 0.98:
+    margem = (1 - fracao) / 2
+    area_foto = st.columns([margem, fracao, margem])[1]
+else:
+    area_foto = st.container()
+with area_foto:
+    clique = streamlit_image_coordinates(previa, key=f"cantos_{chave_foto}", use_column_width="always",
+                                         image_format="JPEG", jpeg_quality=85)
 if clique and clique != st.session_state.ultimo_clique:
     st.session_state.ultimo_clique = clique
     if len(pontos) < 4:
