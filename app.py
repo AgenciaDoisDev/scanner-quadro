@@ -158,8 +158,12 @@ d.line(cantos + [cantos[0]], fill=(255, 40, 40), width=6)
 c1.subheader("Foto original")
 c1.image(original, caption="Em vermelho: cantos marcados", width="stretch")
 c2.subheader("Quadro tratado")
-c2.image(r["scan"], caption=f"{r['manchas_removidas']} manchas removidas · "
-         f"{len(r['blocos'])} blocos de conteúdo"
+def plural(n, um, varios):
+    return f"{n} {um if n == 1 else varios}"
+
+
+c2.image(r["scan"], caption=plural(r["manchas_removidas"], "mancha removida", "manchas removidas")
+         + " · " + plural(len(r["blocos"]), "bloco de conteúdo", "blocos de conteúdo")
          + (" · pessoa/objeto apagado" if r.get("obstaculo") is not None else ""), width="stretch")
 
 b1, b2 = st.columns(2)
