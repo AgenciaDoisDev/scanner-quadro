@@ -28,13 +28,13 @@ try:
 except Exception:  # sem arquivo de secrets: tudo bem
     pass
 
-st.set_page_config(page_title="Scanner de Quadro com IA", page_icon="📝", layout="wide")
-st.title("📝 Scanner de Quadro com IA")
+st.set_page_config(page_title="Scanner de Quadro com IA", page_icon=":material/document_scanner:", layout="wide")
+st.title(":material/document_scanner: Scanner de Quadro com IA")
 st.caption("Projeto A3 — Estruturas Matemáticas e Computação Gráfica · UNIFACS 2026.2")
 
 # A escolha da foto fica no topo da página (não na barra lateral): no celular a barra
 # lateral vem escondida e a pessoa não acharia onde enviar a foto.
-st.subheader("Foto do quadro")
+st.subheader(":material/photo_camera: Foto do quadro")
 modo = st.radio("Origem", ["Enviar ou tirar foto", "Câmera do navegador", "Amostra de teste"],
                 horizontal=True, label_visibility="collapsed")
 arquivo = None
@@ -50,7 +50,7 @@ else:
     if os.path.exists(caminho):
         arquivo = open(caminho, "rb")
     else:
-        st.warning("Rode `python gerar_amostra.py` para criar a amostra.")
+        st.warning("Rode `python gerar_amostra.py` para criar a amostra.", icon=":material/warning:")
 apagar = st.toggle("Apagar pessoa ou objeto na frente do quadro", value=True,
                    help="Só em quadro branco. A escrita que a pessoa tapava não aparece na foto, "
                         "então some junto.")
@@ -60,14 +60,14 @@ with st.sidebar:
                 "5. Homografia\n6. Iluminação + binarização\n7. Flood fill\n8. IA")
 
 if arquivo is None:
-    st.info("Envie ou tire a foto de um quadro (ou escolha a amostra de teste).")
+    st.info("Envie ou tire a foto de um quadro (ou escolha a amostra de teste).", icon=":material/add_a_photo:")
     st.stop()
 
 dados = arquivo.read()
 try:
     rgb = carregar(dados)
 except Exception:
-    st.error("Não consegui abrir essa imagem. Envie uma foto em JPG ou PNG.")
+    st.error("Não consegui abrir essa imagem. Envie uma foto em JPG ou PNG.", icon=":material/broken_image:")
     st.stop()
 alt, larg = rgb.shape[:2]
 
@@ -81,7 +81,7 @@ if st.session_state.get("foto") != chave_foto:
 pontos = st.session_state.pontos
 
 st.divider()
-st.subheader("1. Marque os 4 cantos do quadro")
+st.subheader(":material/crop_free: 1. Marque os 4 cantos do quadro")
 st.caption("Clique nos 4 cantos, em qualquer ordem. Eles definem a homografia que endireita o quadro.")
 LARG_TELA = 1000
 escala = LARG_TELA / larg
@@ -108,19 +108,19 @@ if clique and clique != st.session_state.ultimo_clique:
         st.rerun()
 
 c1, c2, c3 = st.columns(3)
-if c1.button("↩️ Desfazer último ponto", width="stretch", disabled=not pontos):
+if c1.button("Desfazer último ponto", icon=":material/undo:", width="stretch", disabled=not pontos):
     pontos.pop()
     st.rerun()
-if c2.button("🗑️ Limpar pontos", width="stretch", disabled=not pontos):
+if c2.button("Limpar pontos", icon=":material/delete:", width="stretch", disabled=not pontos):
     pontos.clear()
     st.rerun()
-if c3.button("Usar a foto inteira", width="stretch"):
+if c3.button("Usar a foto inteira", icon=":material/fit_screen:", width="stretch"):
     pontos[:] = [(0, 0), (larg - 1, 0), (larg - 1, alt - 1), (0, alt - 1)]
     st.rerun()
 
 if len(pontos) < 4:
     falta = 4 - len(pontos)
-    st.info("Falta 1 canto." if falta == 1 else f"Faltam {falta} cantos.")
+    st.info("Falta 1 canto." if falta == 1 else f"Faltam {falta} cantos.", icon=":material/touch_app:")
     st.stop()
 
 
@@ -141,13 +141,13 @@ try:
     with st.spinner("Processando…"):
         r = rodar(dados, tuple(pontos), apagar)
 except CantosInvalidos as e:
-    st.error(str(e))
+    st.error(str(e), icon=":material/error:")
     st.stop()
 
 st.divider()
-st.subheader("2. Resultado")
+st.subheader(":material/auto_fix_high: 2. Resultado")
 for aviso in r["avisos"]:
-    st.warning(aviso)
+    st.warning(aviso, icon=":material/warning:")
 
 # ------------------------------------------------------------- antes e depois
 c1, c2 = st.columns(2)
@@ -167,20 +167,20 @@ c2.image(r["scan"], caption=plural(r["manchas_removidas"], "mancha removida", "m
          + (" · pessoa/objeto apagado" if r.get("obstaculo") is not None else ""), width="stretch")
 
 b1, b2 = st.columns(2)
-b1.download_button("⬇️ Baixar PDF (escaneado)", gerar_pdf(r["scan"]), "quadro.pdf",
-                   "application/pdf", width="stretch")
-b2.download_button("⬇️ Baixar PDF (tons de cinza)", gerar_pdf(r["claro"]), "quadro_cinza.pdf",
-                   "application/pdf", width="stretch")
+b1.download_button("Baixar PDF (escaneado)", data=gerar_pdf(r["scan"]), file_name="quadro.pdf",
+                   mime="application/pdf", icon=":material/picture_as_pdf:", width="stretch")
+b2.download_button("Baixar PDF (tons de cinza)", data=gerar_pdf(r["claro"]), file_name="quadro_cinza.pdf",
+                   mime="application/pdf", icon=":material/picture_as_pdf:", width="stretch")
 
 # ------------------------------------------------------------- resumo da IA (só quando pedido)
 st.divider()
 pedido = (chave_foto, tuple(pontos))
 if not ia.disponivel():
-    st.info("Resumo com IA desligado: configure ANTHROPIC_API_KEY no arquivo .env.")
+    st.info("Resumo com IA desligado: configure ANTHROPIC_API_KEY no arquivo .env.", icon=":material/key_off:")
 elif not r["blocos"]:
-    st.info("Não há escrita para resumir.")
+    st.info("Não há escrita para resumir.", icon=":material/info:")
 elif st.session_state.get("pedido_ia") != pedido:
-    if st.button("🎓 Gerar resumo da aula com IA", type="primary"):
+    if st.button("Gerar resumo da aula com IA", icon=":material/auto_awesome:", type="primary"):
         st.session_state.pedido_ia = pedido
         st.rerun()
 else:
@@ -188,23 +188,24 @@ else:
         with st.spinner("A IA está lendo o quadro…"):
             resultado = resumir(dados, tuple(pontos), apagar)
     except Exception as e:  # rede, chave inválida, resposta cortada ou fora do formato
-        st.error(f"Resumo indisponível: {e}")
+        st.error(f"Resumo indisponível: {e}", icon=":material/error:")
     else:
-        st.header(f"🎓 {resultado.get('tema', 'Resumo da aula')}")
-        st.subheader("Resumo")
+        st.header(f":material/school: {resultado.get('tema', 'Resumo da aula')}")
+        st.subheader(":material/format_list_bulleted: Resumo")
         itens = resultado.get("resumo", [])
         for item in [itens] if isinstance(itens, str) else itens:
             st.markdown(f"- {item}")
-        st.subheader("Explicação")
+        st.subheader(":material/lightbulb: Explicação")
         st.write(resultado.get("explicacao", ""))
-        with st.expander("Transcrição do quadro"):
+        with st.expander("Transcrição do quadro", icon=":material/notes:"):
             st.text(resultado.get("transcricao", ""))
 
 # ------------------------------------------------------------- etapas (demonstração)
 st.divider()
-st.header("Etapas do pipeline")
-t = st.tabs(["1–3. Cinza e bordas", "4–5. Homografia", "6. Iluminação", "6. Binarização",
-             "7. Flood fill e blocos", "Cálculos"])
+st.header(":material/account_tree: Etapas do pipeline")
+t = st.tabs([":material/filter_b_and_w: 1–3. Cinza e bordas", ":material/transform: 4–5. Homografia",
+             ":material/light_mode: 6. Iluminação", ":material/contrast: 6. Binarização",
+             ":material/format_color_fill: 7. Flood fill e blocos", ":material/calculate: Cálculos"])
 with t[0]:
     a, b = st.columns(2)
     a.image(r["cinza"].astype(np.uint8), caption="Tons de cinza: f = 0,299R + 0,587G + 0,114B",
