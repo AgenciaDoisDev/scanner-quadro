@@ -89,6 +89,7 @@ O teste com 17 fotos reais de quadros está em `docs/resultados-fotos-reais.md`.
 | `scanner/pipeline.py` | Orquestrador (PROCESSAR_FOTO) e exportação em PDF | Entrega 2, 3.1 |
 | `scanner/config.py` | Parâmetros do pipeline | Entrega 2, seção 2 |
 | `app.py` | Interface Streamlit, com antes/depois e cada etapa | — |
+| `componentes/clique_foto/` | Foto clicável para marcar os 4 cantos (componente próprio, HTML + JS) | — |
 
 O pacote `scanner/` não usa o OpenCV: ele aparece só nos testes, como referência. Os cantos do quadro (etapa 4) são marcados pelo usuário, clicando na foto.
 Toda a matemática avaliada (convolução, homografia, warp, flood fill e rotulação) é implementação própria em NumPy.

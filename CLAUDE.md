@@ -43,7 +43,8 @@ automática de cantos nem regras elaboradas sem o grupo pedir.
   eliminação de Gauss, homografia, warp inverso bilinear, correção de iluminação, binarização
   adaptativa, flood fill iterativo (pilha explícita), rotulação, assimetria dos tons.
 - OpenCV só como referência nos testes (o pacote `scanner/` não usa).
-- Cantos: o usuário clica nos 4 cantos no app (`streamlit-image-coordinates`);
+- Cantos: o usuário clica nos 4 cantos no app (componente próprio `componentes/clique_foto`;
+  o `streamlit-image-coordinates` media a altura antes do CSS carregar e sobrava espaço no site);
   `geometria.ordenar_cantos` aceita qualquer ordem. Botão "usar a foto inteira" para closes.
   A detecção automática por Hough foi removida em 11/11 para simplificar.
 - Quadro negro (realce.e_quadro_negro): assimetria γ > 0. Não voltar para "média < 100":
@@ -81,8 +82,8 @@ automática de cantos nem regras elaboradas sem o grupo pedir.
 - App testado num Chrome de verdade (Playwright) em tela de computador e de celular (390 px):
   cliques nos cantos, resultado, download do PDF e "desfazer" funcionam.
 - Cantos alinhados (det A = 0) ou quadro < LADO_MIN_QUADRO viram `pipeline.CantosInvalidos`,
-  que o app mostra como erro amigável. A foto do clique usa `use_column_width="always"`
-  ("auto" do componente não limita à largura da tela e cortava a foto no celular).
+  que o app mostra como erro amigável. A foto do clique ocupa uma coluna cuja largura depende
+  da proporção da foto (altura ≈ 40% da largura da página); imagens de resultado têm no máximo 420 px.
 - Falta testar com fotos dos quadros da UNIFACS.
 - IA testada de verdade em 27/11 (web_09, Ditadura Militar): transcrição e resumo corretos,
   ~10 s, US$ 0,015 por resumo (Sonnet 5.5, esforço low). No app, a IA só roda no botão

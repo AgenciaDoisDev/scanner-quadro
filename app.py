@@ -5,7 +5,7 @@ import numpy as np
 import streamlit as st
 from PIL import Image, ImageDraw
 
-from streamlit_image_coordinates import streamlit_image_coordinates
+from componentes.clique_foto import clique_foto
 
 from scanner.captura import carregar
 from scanner.geometria import ordenar_cantos
@@ -96,7 +96,7 @@ for x, y in pts:
 
 # A chave muda com a foto: assim o componente começa vazio e não traz o último clique
 # da foto anterior.
-# "always": a foto ocupa a largura da coluna (cabe no celular); o clique volta para a escala
+# A foto ocupa a largura da coluna (cabe no celular); o clique volta para a escala
 # da foto original por clique["width"], a largura em que ela apareceu.
 # Numa tela grande a foto não pode ocupar a largura toda, senão fica mais alta que a tela e
 # não dá para ver os 4 cantos sem rolar (projetor, monitor grande). A largura vira uma fração que deixa a altura
@@ -109,8 +109,7 @@ if fracao < 0.98:
 else:
     area_foto = st.container()
 with area_foto:
-    clique = streamlit_image_coordinates(previa, key=f"cantos_{chave_foto}", use_column_width="always",
-                                         image_format="JPEG", jpeg_quality=85)
+    clique = clique_foto(previa, key=f"cantos_{chave_foto}")
 if clique and clique != st.session_state.ultimo_clique:
     st.session_state.ultimo_clique = clique
     if len(pontos) < 4:
