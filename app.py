@@ -155,6 +155,15 @@ except CantosInvalidos as e:
     st.error(str(e), icon=":material/error:")
     st.stop()
 
+ALTURA_MAX = 420  # px: imagens de resultado não passam disso (tela grande e projetor)
+
+
+def largura(img):
+    """Largura em px para a imagem ficar com no máximo ALTURA_MAX de altura."""
+    h, w = (img.height, img.width) if hasattr(img, "height") else np.asarray(img).shape[:2]
+    return max(160, int(ALTURA_MAX * w / h))
+
+
 st.divider()
 st.subheader(":material/auto_fix_high: 2. Resultado")
 for aviso in r["avisos"]:
@@ -167,7 +176,7 @@ d = ImageDraw.Draw(original)
 cantos = [tuple(map(float, p)) for p in r["cantos"]]
 d.line(cantos + [cantos[0]], fill=(255, 40, 40), width=6)
 c1.subheader("Foto original")
-c1.image(original, caption="Em vermelho: cantos marcados", width="stretch")
+c1.image(original, caption="Em vermelho: cantos marcados", width=largura(original))
 c2.subheader("Quadro tratado")
 def plural(n, um, varios):
     return f"{n} {um if n == 1 else varios}"
@@ -175,7 +184,7 @@ def plural(n, um, varios):
 
 c2.image(r["scan"], caption=plural(r["manchas_removidas"], "mancha removida", "manchas removidas")
          + " · " + plural(len(r["blocos"]), "bloco de conteúdo", "blocos de conteúdo")
-         + (" · pessoa/objeto apagado" if r.get("obstaculo") is not None else ""), width="stretch")
+         + (" · pessoa/objeto apagado" if r.get("obstaculo") is not None else ""), width=largura(r["scan"]))
 
 b1, b2 = st.columns(2)
 b1.download_button("Baixar PDF (escaneado)", data=gerar_pdf(r["scan"]), file_name="quadro.pdf",
@@ -220,24 +229,24 @@ t = st.tabs([":material/filter_b_and_w: 1–3. Cinza e bordas", ":material/trans
 with t[0]:
     a, b = st.columns(2)
     a.image(r["cinza"].astype(np.uint8), caption="Tons de cinza: f = 0,299R + 0,587G + 0,114B",
-            width="stretch")
-    b.image(r["bordas"] * 255, caption="Bordas: Sobel após Gaussiano 3×3", width="stretch")
+            width=largura(r["cinza"].astype(np.uint8)))
+    b.image(r["bordas"] * 255, caption="Bordas: Sobel após Gaussiano 3×3", width=largura(r["bordas"] * 255))
 with t[1]:
     st.image(r["quadro_cor"], caption="Quadro retificado por warp inverso com H⁻¹ e interpolação bilinear",
-             width="stretch")
+             width=largura(r["quadro_cor"]))
 with t[2]:
     st.image(r["claro"], caption="f̂ = 255 · min(1, f / b); fundo b em duas passadas de média 41×41",
-             width="stretch")
+             width=largura(r["claro"]))
 with t[3]:
     st.image(255 * (1 - r["binaria"]), caption="Limiar adaptativo: média local 25×25 − C",
-             width="stretch")
+             width=largura(255 * (1 - r["binaria"])))
 with t[4]:
     blocos_img = Image.fromarray(r["scan"]).convert("RGB")
     d = ImageDraw.Draw(blocos_img)
     for (topo, esq, base, dir_), _ in r["blocos"]:
         d.rectangle((esq, topo, dir_, base), outline=(220, 0, 0), width=4)
     st.image(blocos_img, caption=f"{r['componentes']} componentes rotuladas por flood fill · "
-             f"{r['manchas_removidas']} removidas · blocos em vermelho", width="stretch")
+             f"{r['manchas_removidas']} removidas · blocos em vermelho", width=largura(blocos_img))
 with t[5]:
     # Os números abaixo são calculados na hora, para a foto enviada.
     st.markdown("**1. Homografia** — sistema 8×8 (A h = b) resolvido por eliminação de Gauss")
