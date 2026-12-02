@@ -55,9 +55,6 @@ apagar = st.toggle("Apagar pessoa ou objeto na frente do quadro", value=True,
                    help="Só em quadro branco. A escrita que a pessoa tapava não aparece na foto, "
                         "então some junto.")
 
-with st.sidebar:
-    st.markdown("**Pipeline**\n\n1. Tons de cinza\n2. Gaussiano 3×3\n3. Sobel\n4. Cantos (clique)\n"
-                "5. Homografia\n6. Iluminação + binarização\n7. Flood fill\n8. IA")
 
 if arquivo is None:
     st.info("Envie ou tire a foto de um quadro (ou escolha a amostra de teste).", icon=":material/add_a_photo:")
@@ -192,6 +189,21 @@ b2.download_button("Baixar PDF (tons de cinza)", data=gerar_pdf(r["claro"]), fil
                    mime="application/pdf", icon=":material/picture_as_pdf:", width="stretch")
 
 # ------------------------------------------------------------- resumo da IA (só quando pedido)
+def textos_do_resumo(res):
+    """Resumo da IA em texto simples e em Markdown (para baixar ou copiar)."""
+    tema = res.get("tema", "Resumo da aula")
+    itens = res.get("resumo", [])
+    itens = [itens] if isinstance(itens, str) else list(itens)
+    explicacao = res.get("explicacao", "")
+    transcricao = res.get("transcricao", "")
+    texto = (f"{tema}\n\nRESUMO\n" + "\n".join(f"- {i}" for i in itens)
+             + f"\n\nEXPLICAÇÃO\n{explicacao}\n\nTRANSCRIÇÃO DO QUADRO\n{transcricao}\n")
+    markdown = (f"# {tema}\n\n## Resumo\n\n" + "\n".join(f"- {i}" for i in itens)
+                + f"\n\n## Explicação\n\n{explicacao}\n\n## Transcrição do quadro\n\n```\n{transcricao}\n```\n"
+                + "\n_Gerado pelo Scanner de Quadro com IA._\n")
+    return texto, markdown
+
+
 st.divider()
 pedido = (chave_foto, tuple(pontos))
 if not ia.disponivel():
@@ -219,34 +231,21 @@ else:
         with st.expander("Transcrição do quadro", icon=":material/notes:"):
             st.text(resultado.get("transcricao", ""))
 
-# ------------------------------------------------------------- etapas (demonstração)
+        # exportar e copiar o resumo
+        texto, markdown = textos_do_resumo(resultado)
+        e1, e2 = st.columns(2)
+        e1.download_button("Baixar resumo (.txt)", data=texto.encode("utf-8"), file_name="resumo-da-aula.txt",
+                           mime="text/plain", icon=":material/description:", width="stretch")
+        e2.download_button("Baixar resumo (.md)", data=markdown.encode("utf-8"), file_name="resumo-da-aula.md",
+                           mime="text/markdown", icon=":material/article:", width="stretch")
+        with st.expander("Copiar o resumo", icon=":material/content_copy:"):
+            st.caption("Use o botão de copiar no canto do quadro abaixo.")
+            st.code(texto, language=None, wrap_lines=True)
+
+# ------------------------------------------------------------- cálculos desta foto
+# As imagens de cada etapa ficam nos slides; aqui só os números, calculados na hora.
 st.divider()
-st.header(":material/account_tree: Etapas do pipeline")
-t = st.tabs([":material/filter_b_and_w: 1–3. Cinza e bordas", ":material/transform: 4–5. Homografia",
-             ":material/light_mode: 6. Iluminação", ":material/contrast: 6. Binarização",
-             ":material/format_color_fill: 7. Flood fill e blocos", ":material/calculate: Cálculos"])
-with t[0]:
-    a, b = st.columns(2)
-    a.image(r["cinza"].astype(np.uint8), caption="Tons de cinza: f = 0,299R + 0,587G + 0,114B",
-            width=largura(r["cinza"].astype(np.uint8)))
-    b.image(r["bordas"] * 255, caption="Bordas: Sobel após Gaussiano 3×3", width=largura(r["bordas"] * 255))
-with t[1]:
-    st.image(r["quadro_cor"], caption="Quadro retificado por warp inverso com H⁻¹ e interpolação bilinear",
-             width=largura(r["quadro_cor"]))
-with t[2]:
-    st.image(r["claro"], caption="f̂ = 255 · min(1, f / b); fundo b em duas passadas de média 41×41",
-             width=largura(r["claro"]))
-with t[3]:
-    st.image(255 * (1 - r["binaria"]), caption="Limiar adaptativo: média local 25×25 − C",
-             width=largura(255 * (1 - r["binaria"])))
-with t[4]:
-    blocos_img = Image.fromarray(r["scan"]).convert("RGB")
-    d = ImageDraw.Draw(blocos_img)
-    for (topo, esq, base, dir_), _ in r["blocos"]:
-        d.rectangle((esq, topo, dir_, base), outline=(220, 0, 0), width=4)
-    st.image(blocos_img, caption=f"{r['componentes']} componentes rotuladas por flood fill · "
-             f"{r['manchas_removidas']} removidas · blocos em vermelho", width=largura(blocos_img))
-with t[5]:
+with st.expander("Cálculos desta foto: matriz H, assimetria γ e flood fill", icon=":material/calculate:"):
     # Os números abaixo são calculados na hora, para a foto enviada.
     st.markdown("**1. Homografia** — sistema 8×8 (A h = b) resolvido por eliminação de Gauss")
     st.code(np.array2string(r["H"], precision=5, suppress_small=True), language=None)

@@ -53,7 +53,9 @@ automática de cantos nem regras elaboradas sem o grupo pedir.
 - Pessoa/objeto na frente (realce.mascara_obstaculo, 27/11): só em quadro BRANCO; média numa janela
   de (menor lado)/12 < 0,6 · P90 → apaga a tinta ali (+31 px). Em quadro negro o reflexo vira falso
   positivo, por isso fica desligado. Densidade de tinta na binária NÃO separa pessoa de letra grande.
-- Streamlit para a interface (abre no navegador, inclusive no celular).
+- Streamlit para a interface (abre no navegador, inclusive no celular). Sem barra lateral e sem abas
+  de etapas (as imagens das etapas ficam nos slides); "Cálculos desta foto" é um expander no fim.
+  O resumo da IA pode ser baixado (.txt/.md) ou copiado (st.code).
 - IA via SDK `anthropic` (ANTHROPIC_API_KEY no .env; modelo em MODELO_IA). Uma chamada só,
   com os blocos em ordem de leitura (ou o quadro inteiro se > 8 blocos), devolvendo JSON;
   o prompt pede "[ilegível]" em vez de inventar (ideia do Luiz). Sem chave, só o resumo desliga.

@@ -41,10 +41,10 @@ a recria (precisa do OpenCV, que está em `requirements-dev.txt`). Há mais 16 f
 4. A chave "Apagar pessoa ou objeto na frente do quadro" (ligada) tira do scan quem estiver
    na frente de um quadro branco.
 5. O botão "Gerar resumo da aula com IA" pede tema, resumo e explicação (precisa da chave no `.env`).
-6. As abas "Etapas do pipeline" mostram cada passo: bordas, homografia, iluminação,
-   binarização e flood fill. A aba "Cálculos" mostra os números da foto enviada: a matriz H
-   levando cada canto ao retângulo, a assimetria γ que decide quadro branco ou negro e a
-   contagem do flood fill pelo Teorema 3 (4n + L chamadas).
+   O resumo pode ser baixado em .txt ou .md, ou copiado direto da tela.
+6. "Cálculos desta foto" mostra os números da foto enviada: a matriz H levando cada canto ao
+   retângulo, a assimetria γ que decide quadro branco ou negro e a contagem do flood fill pelo
+   Teorema 3 (4n + L chamadas). As imagens de cada etapa estão na apresentação.
 
 Se os cantos ficarem alinhados (det A = 0) ou formarem um quadro minúsculo, o app avisa
 e pede para marcar de novo.
