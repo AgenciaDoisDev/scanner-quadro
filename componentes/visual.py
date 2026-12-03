@@ -7,7 +7,7 @@ import streamlit as st
 CSS = """
 <style>
   /* largura de leitura confortável e menos espaço morto no topo */
-  .block-container { padding-top: 2.2rem; padding-bottom: 4rem; max-width: 1180px; }
+  .block-container { padding-top: 4.6rem; padding-bottom: 4rem; max-width: 1180px; }  /* a barra do Streamlit Cloud ocupa ~3,75rem no topo */
   #MainMenu, footer, [data-testid="stDecoration"] { display: none !important; }
 
   /* imagens nunca passam da largura da coluna (no celular a largura em px fica maior que a tela) */
