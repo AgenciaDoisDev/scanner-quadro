@@ -48,8 +48,11 @@ def sugerir(dados):
     return sugerir_cantos(tons_de_cinza(carregar(dados)))
 
 
+VERSAO_PIPELINE = 3  # aumente quando o resultado de processar_foto mudar: o cache antigo deixa de valer
+
+
 @st.cache_data(show_spinner=False)
-def rodar(dados, cantos, apagar=True, cores=True):
+def rodar(dados, cantos, apagar=True, cores=True, versao=VERSAO_PIPELINE):
     return processar_foto(carregar(dados), cantos=np.array(cantos), usar_ia=False,
                           apagar_obstaculos=apagar, cores=cores)
 
@@ -57,7 +60,7 @@ def rodar(dados, cantos, apagar=True, cores=True):
 @st.cache_data(show_spinner=False)
 def resumir(dados, cantos, apagar=True):
     """Chama a IA (pago). Fica em cache: a mesma foto com os mesmos cantos não paga de novo."""
-    r = rodar(dados, cantos, apagar)
+    r = rodar(dados, cantos, apagar, True, VERSAO_PIPELINE)
     return ia.resumir_com_ia(r["claro"], r["blocos"])
 
 
@@ -198,7 +201,7 @@ if len(pontos) < 4:
 
 try:
     with st.spinner("Endireitando e limpando o quadro…"):
-        r = rodar(dados, tuple(pontos), apagar, cores)
+        r = rodar(dados, tuple(pontos), apagar, cores, VERSAO_PIPELINE)
 except CantosInvalidos as e:
     st.error(str(e), icon=":material/error:")
     st.stop()
@@ -221,7 +224,7 @@ with st.container(border=True):
         help="Realçado: fiel à foto, com fundo branco e tinta escura, mantendo tons e cores. "
              "Limpo: só a escrita, binarizada pelo flood fill, com a cor de cada caneta.")
     limpo = estilo_res == "Limpo"
-    final = scan if limpo else r["realcado"]
+    final = scan if limpo else r.get("realcado", scan)
 
     c1, c2 = st.columns([1, 1.6])
     original = Image.fromarray(r["original"])
