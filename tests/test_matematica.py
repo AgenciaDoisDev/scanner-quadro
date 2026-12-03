@@ -187,3 +187,72 @@ def test_pessoa_na_frente_e_apagada_e_escrita_fica():
     assert sem["limpa"][150:600, 600:820].sum() > 0   # sem a regra, a pessoa aparece
     assert com["limpa"][170:580, 620:800].sum() == 0  # com a regra, some
     assert com["limpa"][:, 60:500].sum() == sem["limpa"][:, 60:500].sum()  # escrita intacta
+
+
+# ---------------------------------------------------------------- cantos sugeridos (Hough)
+
+def test_hough_reta_mais_votada_igual_opencv():
+    """A reta mais votada do nosso acumulador é a mesma do cv2.HoughLines."""
+    from scanner.cantos import hough, melhores_retas
+    B = np.zeros((200, 300), np.uint8)
+    cv2.line(B, (20, 40), (280, 70), 1, 1)
+    acc, thetas, diag = hough(B)
+    nossa = melhores_retas(acc, thetas, diag, 1, horizontal=True)[0]
+    ref = cv2.HoughLines(B * 255, 1, np.pi / 180, 50)[0][0]
+    assert abs(nossa[0] - ref[0]) <= 1.5 and abs(nossa[1] - ref[1]) <= np.radians(1.01)
+
+
+def test_intersecao_de_retas_por_gauss():
+    from scanner.cantos import intersecao
+    r1, r2 = (100.0, np.radians(80)), (50.0, np.radians(5))
+    A = np.array([[np.cos(r1[1]), np.sin(r1[1])], [np.cos(r2[1]), np.sin(r2[1])]])
+    assert np.allclose(intersecao(r1, r2), np.linalg.solve(A, [r1[0], r2[0]]))
+    assert intersecao(r1, (30.0, r1[1])) is None   # paralelas: det A = 0
+
+
+def test_sugere_cantos_de_quadro_desenhado():
+    """Quadro branco torto sobre uma parede, com escrita e uma 'pessoa' na frente."""
+    from scanner.cantos import sugerir_cantos
+    img = np.full((600, 800), 110, np.uint8)
+    cantos = np.array([[120, 90], [690, 120], [670, 500], [100, 470]])
+    cv2.fillPoly(img, [cantos.astype(np.int32)], 225)
+    for y in range(160, 420, 50):
+        cv2.line(img, (180, y), (560, y + 10), 40, 3)
+    cv2.rectangle(img, (380, 300), (470, 599), 30, -1)
+    achados = sugerir_cantos(img.astype(float))
+    assert achados is not None and np.abs(achados - cantos).max() <= 8
+
+
+# ---------------------------------------------------------------- cores das canetas
+
+def test_matiz_igual_opencv():
+    from scanner.realce import matiz
+    rgb = (RNG.random((40, 40, 3)) * 255).astype(np.uint8)
+    ref = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV_FULL)[..., 0].astype(float) * 360 / 256
+    dif = np.abs((matiz(rgb) - ref + 180) % 360 - 180)
+    assert dif.max() < 1.5   # o OpenCV guarda o matiz em 256 passos (1,4°)
+
+
+def test_cada_letra_recebe_a_cor_da_caneta():
+    """Quadro branco com luz amarelada: traços preto, azul e vermelho."""
+    from scanner.realce import CORES_TINTA, colorir_escrita
+    q = np.zeros((200, 300, 3)); q[:] = (235, 225, 195)           # fundo amarelado (luz da sala)
+    limpa = np.zeros((200, 300), np.uint8)
+    for y, cor in ((40, (40, 38, 35)), (100, (40, 60, 170)), (160, (190, 45, 45))):
+        q[y:y + 6, 40:260] = cor; limpa[y:y + 6, 40:260] = 1
+    saida = colorir_escrita(q.astype(np.uint8), limpa, negro=False)
+    assert tuple(saida[42, 150]) == CORES_TINTA["preto"]
+    assert tuple(saida[102, 150]) == CORES_TINTA["azul"]
+    assert tuple(saida[162, 150]) == CORES_TINTA["vermelho"]
+    assert tuple(saida[10, 10]) == (255, 255, 255)
+
+
+def test_tipo_de_quadro_pelo_fundo():
+    """Fundo claro = branco, fundo escuro = negro, mesmo com uma faixa de parede na borda."""
+    from scanner.realce import e_quadro_negro
+    verde = np.full((300, 600), 105.0); verde[40:260:30, 50:550] = 230   # giz claro, quadro iluminado
+    verde[280:] = 150                                                    # faixa de parede clara embaixo
+    assert e_quadro_negro(verde)
+    branco = np.full((300, 600), 215.0); branco[40:260:30, 50:550] = 40
+    branco[:25] = 90                                                     # sombra no topo
+    assert not e_quadro_negro(branco)

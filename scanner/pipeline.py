@@ -8,8 +8,8 @@ from PIL import Image
 from . import config, ia
 from .geometria import ordenar_cantos, retangulo_destino, retificar
 from .preprocessamento import dilatar, sobel, suavizar, tons_de_cinza
-from .realce import (assimetria, binarizar_adaptativo, corrigir_iluminacao, e_quadro_negro,
-                     mascara_obstaculo)
+from .realce import (assimetria, binarizar_adaptativo, colorir_escrita, corrigir_iluminacao,
+                     e_quadro_negro, mascara_obstaculo)
 from .segmentacao import limpar_manchas, separar_blocos
 
 
@@ -17,7 +17,7 @@ class CantosInvalidos(ValueError):
     """Os cantos marcados não formam um quadro: o app pede para marcar de novo."""
 
 
-def processar_foto(rgb, cantos=None, usar_ia=True, apagar_obstaculos=True):
+def processar_foto(rgb, cantos=None, usar_ia=True, apagar_obstaculos=True, cores=True):
     """Executa o pipeline completo. Devolve um dict com cada etapa, avisos e tempos.
 
     `cantos`: os 4 cantos do quadro marcados pelo usuário (qualquer ordem).
@@ -78,6 +78,8 @@ def processar_foto(rgb, cantos=None, usar_ia=True, apagar_obstaculos=True):
     blocos = separar_blocos(limpa, claro.astype(np.uint8), forte)
     r.update(limpa=limpa, componentes=n_comp, manchas_removidas=n_manchas, blocos=blocos)
     r["scan"] = (255 * (1 - limpa)).astype(np.uint8)  # escrita preta em fundo branco
+    # mesma escrita, com a cor da caneta de cada letra (fundo branco)
+    r["scan_cor"] = colorir_escrita(quadro_cor, limpa, r["quadro_negro"]) if cores else None
     r["tempos"]["flood fill e blocos"] = t() - t0
     if not blocos:
         r["avisos"].append("Nenhum bloco de escrita encontrado.")

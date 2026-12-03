@@ -33,8 +33,8 @@ O tema anterior (corretor de gabaritos) foi descartado porque a faculdade não u
 
 Pendência: confirmar com os professores se podem aceitar a Entrega 1 com atraso e se pode usar API externa de IA.
 Os professores (Alberlan e Norberto) não gostam de IA usada para fazer o projeto. Por isso, em 11/11 o código
-foi simplificado de propósito para o grupo entender e defender. Manter simples: não reintroduzir detecção
-automática de cantos nem regras elaboradas sem o grupo pedir.
+foi simplificado de propósito para o grupo entender e defender. Em 02/12 o grupo pediu de volta a sugestão
+automática de cantos (scanner/cantos.py) e as cores das canetas. Não acrescentar mais sem o grupo pedir.
 
 ## Decisões técnicas
 
@@ -47,8 +47,15 @@ automática de cantos nem regras elaboradas sem o grupo pedir.
   o `streamlit-image-coordinates` media a altura antes do CSS carregar e sobrava espaço no site);
   `geometria.ordenar_cantos` aceita qualquer ordem. Botão "usar a foto inteira" para closes.
   A detecção automática por Hough foi removida em 11/11 para simplificar.
-- Quadro negro (realce.e_quadro_negro): assimetria γ > 0. Não voltar para "média < 100":
-  quadro verde iluminado passa de 100.
+- Sugestão de cantos (scanner/cantos.py, 02/12): Sobel → Hough → 12+12 retas (+ bordas da foto) →
+  quadriláteros por interseção (Gauss 2×2) → nota = apoio² · √área · √uniformidade do fundo.
+  Acerta 10/12 fotos com gabarito; o aluno confere e pode refazer ("Limpar pontos").
+- Quadro negro (realce.e_quadro_negro): mediana dos tons < 120 → negro; > 135 → branco; no meio
+  decide a assimetria γ > 0. Só γ falhava quando o canto sugerido pegava uma faixa de parede.
+  Não usar a média ("média < 100"): quadro verde iluminado passa de 100.
+- Cores das canetas (realce.colorir_escrita): absorção por canal d = 1 − f/b no quadro branco,
+  cor do próprio giz no negro; cada letra do flood fill vota (saturação média, matiz médio) e vira
+  preto/azul/vermelho/verde/amarelo. SAT_MIN 0,30 (branco) e 0,55 (giz).
 - Iluminação: fundo em duas passadas, b₁ = média(f), b = média(max(f, b₁)) (ideia do Luiz).
 - Pessoa/objeto na frente (realce.mascara_obstaculo, 27/11): só em quadro BRANCO; média numa janela
   de (menor lado)/12 < 0,6 · P90 → apaga a tinta ali (+31 px). Em quadro negro o reflexo vira falso

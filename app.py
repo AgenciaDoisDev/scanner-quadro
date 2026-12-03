@@ -10,7 +10,9 @@ from componentes.copiar import botao_copiar
 from componentes.resumo_pdf import pdf_do_resumo
 
 from scanner.captura import carregar
+from scanner.cantos import sugerir_cantos
 from scanner.geometria import ordenar_cantos
+from scanner.preprocessamento import tons_de_cinza
 from scanner import ia
 from scanner.pipeline import CantosInvalidos, gerar_pdf, processar_foto
 
@@ -53,6 +55,9 @@ else:
         arquivo = open(caminho, "rb")
     else:
         st.warning("Rode `python gerar_amostra.py` para criar a amostra.", icon=":material/warning:")
+cores = st.toggle("Manter as cores das canetas", value=True,
+                  help="Cada letra recebe a cor da caneta que a escreveu (preto, azul, vermelho, verde ou "
+                       "amarelo). Desligado, o scan sai em preto e branco.")
 apagar = st.toggle("Apagar pessoa ou objeto na frente do quadro", value=True,
                    help="Só em quadro branco. A escrita que a pessoa tapava não aparece na foto, "
                         "então some junto.")
@@ -61,6 +66,12 @@ apagar = st.toggle("Apagar pessoa ou objeto na frente do quadro", value=True,
 if arquivo is None:
     st.info("Envie ou tire a foto de um quadro (ou escolha a amostra de teste).", icon=":material/add_a_photo:")
     st.stop()
+
+@st.cache_data(show_spinner=False)
+def sugerir(dados):
+    """Cantos sugeridos pela transformada de Hough (scanner/cantos.py), ou None."""
+    return sugerir_cantos(tons_de_cinza(carregar(dados)))
+
 
 dados = arquivo.read()
 try:
@@ -76,12 +87,20 @@ chave_foto = hash(dados)
 if st.session_state.get("foto") != chave_foto:
     st.session_state.foto = chave_foto
     st.session_state.ultimo_clique = None
-    st.session_state.pontos = list(CANTOS_AMOSTRA) if modo == "Amostra de teste" else []
+    if modo == "Amostra de teste":
+        st.session_state.pontos, st.session_state.sugerido = list(CANTOS_AMOSTRA), False
+    else:  # o sistema sugere os cantos; o aluno confere e, se precisar, refaz
+        sugestao = sugerir(dados)
+        st.session_state.pontos = [] if sugestao is None else [tuple(map(float, p)) for p in sugestao]
+        st.session_state.sugerido = sugestao is not None
 pontos = st.session_state.pontos
 
 st.divider()
 st.subheader(":material/crop_free: 1. Marque os 4 cantos do quadro")
 st.caption("Clique nos 4 cantos, em qualquer ordem. Eles definem a homografia que endireita o quadro.")
+if st.session_state.get("sugerido"):
+    st.info("O sistema encontrou o quadro e sugeriu os cantos (em vermelho). Se estiverem errados, "
+            "use “Limpar pontos” e clique nos 4 cantos.", icon=":material/auto_awesome:")
 LARG_TELA = 1000
 escala = LARG_TELA / larg
 previa = Image.fromarray(rgb).resize((LARG_TELA, round(alt * escala)))
@@ -134,9 +153,9 @@ if len(pontos) < 4:
 
 
 @st.cache_data(show_spinner=False)
-def rodar(dados, cantos, apagar=True):
+def rodar(dados, cantos, apagar=True, cores=True):
     return processar_foto(carregar(dados), cantos=np.array(cantos), usar_ia=False,
-                          apagar_obstaculos=apagar)
+                          apagar_obstaculos=apagar, cores=cores)
 
 
 @st.cache_data(show_spinner=False)
@@ -148,10 +167,11 @@ def resumir(dados, cantos, apagar=True):
 
 try:
     with st.spinner("Processando…"):
-        r = rodar(dados, tuple(pontos), apagar)
+        r = rodar(dados, tuple(pontos), apagar, cores)
 except CantosInvalidos as e:
     st.error(str(e), icon=":material/error:")
     st.stop()
+scan = r["scan_cor"] if r.get("scan_cor") is not None else r["scan"]  # colorido ou preto e branco
 
 ALTURA_MAX = 420  # px: imagens de resultado não passam disso (tela grande e projetor)
 
@@ -180,12 +200,12 @@ def plural(n, um, varios):
     return f"{n} {um if n == 1 else varios}"
 
 
-c2.image(r["scan"], caption=plural(r["manchas_removidas"], "mancha removida", "manchas removidas")
+c2.image(scan, caption=plural(r["manchas_removidas"], "mancha removida", "manchas removidas")
          + " · " + plural(len(r["blocos"]), "bloco de conteúdo", "blocos de conteúdo")
-         + (" · pessoa/objeto apagado" if r.get("obstaculo") is not None else ""), width=largura(r["scan"]))
+         + (" · pessoa/objeto apagado" if r.get("obstaculo") is not None else ""), width=largura(scan))
 
 b1, b2 = st.columns(2)
-b1.download_button("Baixar PDF (escaneado)", data=gerar_pdf(r["scan"]), file_name="quadro.pdf",
+b1.download_button("Baixar PDF (escaneado)", data=gerar_pdf(scan), file_name="quadro.pdf",
                    mime="application/pdf", icon=":material/picture_as_pdf:", width="stretch")
 b2.download_button("Baixar PDF (tons de cinza)", data=gerar_pdf(r["claro"]), file_name="quadro_cinza.pdf",
                    mime="application/pdf", icon=":material/picture_as_pdf:", width="stretch")
@@ -229,7 +249,7 @@ else:
 
         # baixar em PDF ou copiar o resumo
         e1, e2 = st.columns(2)
-        e1.download_button("Baixar resumo (PDF)", data=pdf_do_resumo(resultado, r["scan"]),
+        e1.download_button("Baixar resumo (PDF)", data=pdf_do_resumo(resultado, scan),
                            file_name="resumo-da-aula.pdf", mime="application/pdf",
                            icon=":material/picture_as_pdf:", width="stretch")
         with e2:

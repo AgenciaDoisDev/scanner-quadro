@@ -35,10 +35,12 @@ a recria (precisa do OpenCV, que está em `requirements-dev.txt`). Há mais 16 f
 
 1. No topo da página, envie a foto do quadro (no celular, o botão abre a câmera) ou escolha a
    amostra de teste.
-2. Clique nos 4 cantos do quadro, em qualquer ordem. Errou? Use "Desfazer último ponto".
+2. O sistema encontra o quadro e sugere os 4 cantos (transformada de Hough). Se estiverem
+   errados, use "Limpar pontos" e clique nos 4 cantos, em qualquer ordem.
    Foto de perto, sem os cantos? Use "Usar a foto inteira".
 3. O quadro endireitado e limpo aparece embaixo, com os PDFs para baixar.
-4. A chave "Apagar pessoa ou objeto na frente do quadro" (ligada) tira do scan quem estiver
+4. A chave "Manter as cores das canetas" (ligada) pinta cada letra com a cor da caneta
+   (preto, azul, vermelho, verde ou amarelo). A chave "Apagar pessoa ou objeto na frente do quadro" (ligada) tira do scan quem estiver
    na frente de um quadro branco.
 5. O botão "Gerar resumo da aula com IA" pede tema, resumo e explicação (precisa da chave no `.env`).
    O resumo pode ser baixado em PDF (com a imagem do quadro tratado) ou copiado com um clique.
@@ -79,6 +81,7 @@ O teste com 17 fotos reais de quadros está em `docs/resultados-fotos-reais.md`.
 | --- | --- | --- |
 | `scanner/captura.py` | Leitura e redimensionamento da foto | Etapa 0 |
 | `scanner/preprocessamento.py` | Tons de cinza, convolução, Gaussiano, Sobel separável, média por imagem integral | Seções 5.2 e 5.3 |
+| `scanner/cantos.py` | Sugestão dos 4 cantos: Sobel, transformada de Hough, interseção de retas | — |
 | `scanner/geometria.py` | Ordenação dos cantos, sistema 8×8 com eliminação de Gauss, homografia, warp inverso bilinear | Seção 5.4 |
 | `scanner/realce.py` | Correção de iluminação e binarização adaptativa | Seções 5.5 e 5.6 |
 | `scanner/segmentacao.py` | Flood fill iterativo, rotulação, limpeza de manchas, blocos | Seção 6 |

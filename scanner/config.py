@@ -4,9 +4,21 @@ LADO_MAX = 1600            # maior lado da foto após o redimensionamento (px)
 LIMIAR_BORDA = 60          # limiar da magnitude do gradiente de Sobel (mapa de bordas)
 LADO_MIN_QUADRO = 20       # quadro marcado com lado menor que isso (px) é recusado
 
+# Sugestão automática dos cantos (scanner/cantos.py)
+LADO_CANTOS = 480          # a busca roda numa cópia reduzida da foto (px)
+N_RETAS = 12               # retas candidatas de cada orientação
+INCLINACAO_MAX_LADO = 30   # um lado "horizontal" pode inclinar até 30° (idem vertical)
+AREA_MIN_QUADRO = 0.15     # o quadro ocupa ao menos 15% da foto
+APOIO_MIN_LADO = 0.5       # cada lado precisa ter ao menos metade dos pontos sobre bordas
+TOM_IGUAL = 25             # dentro do quadro, o fundo varia menos que isso (0 a 255)
+
 K_ILUMINACAO = 41          # máscara k×k para estimar o fundo (correção de iluminação)
 M_BINARIZACAO = 25         # máscara m×m da média local (binarização adaptativa)
 C_BINARIZACAO = 10         # constante subtraída da média local
+FUNDO_NEGRO = 120          # fundo (mediana dos tons) abaixo disso: quadro negro
+FUNDO_BRANCO = 135         # acima disso: quadro branco; no meio decide a assimetria γ
+SAT_MIN = 0.30             # cor de caneta: abaixo dessa saturação a letra fica preta
+SAT_MIN_GIZ = 0.55         # no quadro negro só giz bem colorido conta (reflexo azulado não)
 
 A_MIN_MANCHA = 25          # componente com área ≥ 25 px é escrita "forte"
 A_MIN_PINGO = 4            # menor que 4 px é poeira e sai sempre
