@@ -32,6 +32,8 @@ def latino(texto):
 
 def pdf_do_resumo(resultado, quadro=None):
     """Monta o PDF e devolve os bytes. `quadro`: imagem do quadro tratado (matriz ou PIL)."""
+    from scanner.ia import normalizar
+    n = normalizar(resultado)
     pdf = FPDF(format="A4")
     pdf.set_auto_page_break(auto=True, margin=18)
     pdf.set_margins(18, 18, 18)
@@ -43,7 +45,7 @@ def pdf_do_resumo(resultado, quadro=None):
     pdf.cell(0, 6, latino("RESUMO DA AULA · SCANNER DE QUADRO COM IA"), new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(20, 20, 20)
     pdf.set_font("Helvetica", "B", 17)
-    pdf.multi_cell(0, 8, latino(resultado.get("tema", "Resumo da aula")), new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(0, 8, latino(n["tema"]), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
 
     if quadro is not None:
@@ -64,21 +66,34 @@ def pdf_do_resumo(resultado, quadro=None):
         pdf.cell(0, 7, latino(titulo), new_x="LMARGIN", new_y="NEXT")
         pdf.set_text_color(20, 20, 20)
 
-    itens = resultado.get("resumo", [])
-    itens = [itens] if isinstance(itens, str) else list(itens)
     secao("Resumo")
-    pdf.set_font("Helvetica", "", 11)
-    for item in itens:
-        pdf.multi_cell(0, 6, latino(f"- {item}"), new_x="LMARGIN", new_y="NEXT")
+    for titulo, detalhe in n["resumo"]:
+        pdf.set_font("Helvetica", "B", 11)
+        pdf.multi_cell(0, 6, latino(f"- {titulo}"), new_x="LMARGIN", new_y="NEXT")
+        if detalhe:
+            pdf.set_font("Helvetica", "", 10.5)
+            pdf.set_x(pdf.l_margin + 4)
+            pdf.multi_cell(0, 5.5, latino(detalhe), new_x="LMARGIN", new_y="NEXT")
 
     secao("Explicação")
     pdf.set_font("Helvetica", "", 11)
-    pdf.multi_cell(0, 6, latino(resultado.get("explicacao", "")), new_x="LMARGIN", new_y="NEXT")
+    for paragrafo in [x for x in n["explicacao"].split("\n") if x.strip()]:
+        pdf.multi_cell(0, 6, latino(paragrafo), new_x="LMARGIN", new_y="NEXT")
+        pdf.ln(1.5)
 
-    if resultado.get("transcricao"):
+    if n["conceitos"]:
+        secao("Conceitos-chave")
+        for termo, definicao in n["conceitos"]:
+            pdf.set_font("Helvetica", "B", 10.5)
+            pdf.write(5.5, latino(termo + ": "))
+            pdf.set_font("Helvetica", "", 10.5)
+            pdf.write(5.5, latino(definicao))
+            pdf.ln(7)
+
+    if n["transcricao"]:
         secao("Transcrição do quadro")
         pdf.set_font("Courier", "", 9.5)
-        pdf.multi_cell(0, 5, latino(resultado["transcricao"]), new_x="LMARGIN", new_y="NEXT")
+        pdf.multi_cell(0, 5, latino(n["transcricao"]), new_x="LMARGIN", new_y="NEXT")
 
     pdf.ln(4)
     pdf.set_font("Helvetica", "I", 8)

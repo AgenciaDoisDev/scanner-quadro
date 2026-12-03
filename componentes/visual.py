@@ -71,6 +71,12 @@ CSS = """
                letter-spacing: .06em; color: #0E1117; background: #FFBD45; border-radius: 999px; padding: 3px 10px; }
   .sq-tema { font-size: 1.45rem; font-weight: 700; color: #F2F3F5; margin: 10px 0 4px; line-height: 1.25; }
 
+  .sq-conceitos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 4px 0 14px; }
+  .sq-conceito { background: #161921; border: 1px solid #2A2E38; border-radius: 12px; padding: 10px 13px; }
+  .sq-conceito b { display: block; color: #FFBD45; font-size: .95rem; margin-bottom: 2px; }
+  .sq-conceito span { color: #C9CDD6; font-size: .9rem; }
+  @media (max-width: 640px) { .sq-conceitos { grid-template-columns: 1fr; } }
+
   .sq-rodape { color: #6B7180; font-size: .8rem; text-align: center; margin-top: 36px; }
   .sq-rodape a { color: #9AA0AE; }
 </style>

@@ -18,17 +18,22 @@ from . import config
 MODELO_PADRAO = "claude-sonnet-5-5"
 
 PROMPT = (
-    "As imagens acima são de um quadro de sala de aula, já endireitado e limpo, em ordem "
-    "de leitura. Responda APENAS com um JSON válido, em português do Brasil, com as chaves:\n"
+    "As imagens acima são de um quadro de sala de aula, já endireitado e limpo, em ordem de leitura. "
+    "Você vai preparar um material de estudo completo para um aluno que precisa revisar essa aula. "
+    "Responda APENAS com um JSON válido, em português do Brasil, com as chaves:\n"
     '  "transcricao": o que está escrito, fielmente, incluindo fórmulas em notação simples '
     "(desenhos e esquemas descritos em uma linha entre colchetes);\n"
-    '  "tema": o assunto da aula em uma frase curta;\n'
-    '  "resumo": lista de 3 a 7 tópicos curtos com os pontos principais;\n'
-    '  "explicacao": explicação didática em 2 a 4 parágrafos, como para um colega que '
-    "faltou à aula, com um exemplo.\n"
-    "Se algum trecho estiver ilegível, escreva [ilegível] em vez de inventar. "
-    "Ignore blocos que sejam só rabiscos, manchas ou objetos (apagador, caneta) e não fale "
-    "em \"blocos\" na resposta."
+    '  "tema": o assunto da aula em uma frase;\n'
+    '  "resumo": lista de 5 a 10 tópicos; cada tópico é um objeto {"titulo": frase curta, '
+    '"detalhe": 1 a 2 frases explicando o ponto};\n'
+    '  "explicacao": explicação didática em 3 a 5 parágrafos (separe-os com \\n\\n), como para um '
+    "colega que faltou à aula, ligando os assuntos do quadro e com pelo menos um exemplo concreto;\n"
+    '  "conceitos": lista de 4 a 8 termos importantes do quadro; cada um é {"termo": ..., '
+    '"definicao": 1 frase}.\n'
+    "Baseie tudo no que está no quadro; pode completar com conhecimento geral só para explicar "
+    "melhor, sem contradizer o quadro. Se algum trecho estiver ilegível, escreva [ilegível] em vez "
+    "de inventar. Ignore blocos que sejam só rabiscos, manchas ou objetos (apagador, caneta) e não "
+    'fale em "blocos" na resposta.'
 )
 
 
@@ -86,3 +91,27 @@ def resumir_com_ia(imagem_quadro, blocos, modelo=None):
         conteudo.append(_imagem(imagem_quadro))
     conteudo.append({"type": "text", "text": PROMPT})
     return _extrair_json(_chamar(cliente, modelo, conteudo))
+
+
+def normalizar(res):
+    """Deixa o resumo num formato só (aceita o formato antigo, com tópicos em texto).
+
+    Devolve dict com: tema, resumo [(titulo, detalhe)], explicacao, conceitos [(termo, definicao)],
+    perguntas [(pergunta, resposta)], transcricao.
+    """
+    def lista(v):
+        return [v] if isinstance(v, (str, dict)) else list(v or [])
+
+    def par(item, a, b):
+        if isinstance(item, dict):
+            return str(item.get(a, "")).strip(), str(item.get(b, "")).strip()
+        return str(item).strip(), ""
+
+    return {
+        "tema": str(res.get("tema", "Resumo da aula")).strip(),
+        "resumo": [par(i, "titulo", "detalhe") for i in lista(res.get("resumo"))],
+        "explicacao": str(res.get("explicacao", "")).strip(),
+        "conceitos": [par(i, "termo", "definicao") for i in lista(res.get("conceitos"))],
+        "perguntas": [par(i, "pergunta", "resposta") for i in lista(res.get("perguntas"))],
+        "transcricao": str(res.get("transcricao", "")).strip(),
+    }

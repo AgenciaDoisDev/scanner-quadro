@@ -82,11 +82,14 @@ def plural(n, um, varios):
 
 def texto_do_resumo(res):
     """Resumo da IA em texto simples, para copiar."""
-    itens = res.get("resumo", [])
-    itens = [itens] if isinstance(itens, str) else list(itens)
-    return (f"{res.get('tema', 'Resumo da aula')}\n\nRESUMO\n" + "\n".join(f"- {i}" for i in itens)
-            + f"\n\nEXPLICAÇÃO\n{res.get('explicacao', '')}"
-            + f"\n\nTRANSCRIÇÃO DO QUADRO\n{res.get('transcricao', '')}\n")
+    n = ia.normalizar(res)
+    partes = [n["tema"], "", "RESUMO"]
+    partes += [f"- {t}" + (f": {d}" if d else "") for t, d in n["resumo"]]
+    partes += ["", "EXPLICAÇÃO", n["explicacao"]]
+    if n["conceitos"]:
+        partes += ["", "CONCEITOS-CHAVE"] + [f"- {t}: {d}" for t, d in n["conceitos"]]
+    partes += ["", "TRANSCRIÇÃO DO QUADRO", n["transcricao"]]
+    return "\n".join(partes) + "\n"
 
 
 # ============================================================= 1. foto do quadro
@@ -270,17 +273,25 @@ with st.container(border=True):
             st.error(f"Resumo indisponível: {e}", icon=":material/error:")
         else:
             barra_etapas(5, barra)
+            n = ia.normalizar(resultado)
             st.markdown('<span class="sq-ia-tag">GERADO PELA IA</span>'
-                        f'<div class="sq-tema">{html.escape(str(resultado.get("tema", "Resumo da aula")))}</div>',
-                        unsafe_allow_html=True)
+                        f'<div class="sq-tema">{html.escape(n["tema"])}</div>', unsafe_allow_html=True)
+
             st.markdown("**:material/format_list_bulleted: Resumo**")
-            itens = resultado.get("resumo", [])
-            for item in [itens] if isinstance(itens, str) else itens:
-                st.markdown(f"- {item}")
+            st.markdown("\n".join(f"- **{t}**" + (f" — {d}" if d else "") for t, d in n["resumo"]))
+
             st.markdown("**:material/lightbulb: Explicação**")
-            st.write(resultado.get("explicacao", ""))
+            for paragrafo in [x for x in n["explicacao"].split("\n") if x.strip()]:
+                st.write(paragrafo)
+
+            if n["conceitos"]:
+                st.markdown("**:material/menu_book: Conceitos-chave**")
+                st.markdown('<div class="sq-conceitos">' + "".join(
+                    f'<div class="sq-conceito"><b>{html.escape(t)}</b><span>{html.escape(d)}</span></div>'
+                    for t, d in n["conceitos"]) + "</div>", unsafe_allow_html=True)
+
             with st.expander("Transcrição do quadro", icon=":material/notes:"):
-                st.text(resultado.get("transcricao", ""))
+                st.text(n["transcricao"])
 
             # baixar em PDF ou copiar o resumo
             e1, e2 = st.columns(2)
