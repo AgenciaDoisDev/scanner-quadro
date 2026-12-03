@@ -289,9 +289,6 @@ with st.container(border=True):
                     f'<div class="sq-conceito"><b>{html.escape(t)}</b><span>{html.escape(d)}</span></div>'
                     for t, d in n["conceitos"]) + "</div>", unsafe_allow_html=True)
 
-            with st.expander("Transcrição do quadro", icon=":material/notes:"):
-                st.text(n["transcricao"])
-
             # baixar em PDF ou copiar o resumo
             e1, e2 = st.columns(2)
             e1.download_button("Baixar resumo (PDF)", data=pdf_do_resumo(resultado, final),
