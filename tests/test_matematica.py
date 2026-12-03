@@ -256,3 +256,15 @@ def test_tipo_de_quadro_pelo_fundo():
     branco = np.full((300, 600), 215.0); branco[40:260:30, 50:550] = 40
     branco[:25] = 90                                                     # sombra no topo
     assert not e_quadro_negro(branco)
+
+
+def test_realce_deixa_fundo_branco_e_mantem_a_cor():
+    """Fundo com sombra em degradê e um traço azul: o fundo vira branco e o traço continua azul."""
+    from scanner.realce import realcar
+    x = np.linspace(0, 1, 300)
+    q = np.zeros((200, 300, 3)); q[:] = (120 + 110 * x)[None, :, None]          # sombra à esquerda
+    q[95:101, 20:280] = q[95:101, 20:280] * np.array([0.25, 0.4, 0.95])          # caneta azul
+    r = realcar(q.astype(np.uint8), negro=False)
+    assert r[:80].min() > 225 and r[120:].min() > 225                           # fundo branco dos dois lados
+    tinta = r[96:100, 30:270].reshape(-1, 3).mean(0)
+    assert tinta[2] > tinta[0] + 60 and tinta.mean() < 170                       # azul e escuro

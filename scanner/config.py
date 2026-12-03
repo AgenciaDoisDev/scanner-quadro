@@ -15,6 +15,7 @@ TOM_IGUAL = 25             # dentro do quadro, o fundo varia menos que isso (0 a
 K_ILUMINACAO = 41          # máscara k×k para estimar o fundo (correção de iluminação)
 M_BINARIZACAO = 25         # máscara m×m da média local (binarização adaptativa)
 C_BINARIZACAO = 10         # constante subtraída da média local
+GAMA_REALCE = 1.6          # versão realçada: curva n^γ que escurece a tinta sem mexer no fundo branco
 FUNDO_NEGRO = 120          # fundo (mediana dos tons) abaixo disso: quadro negro
 FUNDO_BRANCO = 135         # acima disso: quadro branco; no meio decide a assimetria γ
 SAT_MIN = 0.30             # cor de caneta: abaixo dessa saturação a letra fica preta

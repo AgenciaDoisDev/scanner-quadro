@@ -136,3 +136,30 @@ def colorir_escrita(quadro_rgb, limpa, negro, k=config.K_ILUMINACAO):
         paleta[i] = CORES_TINTA[nome]
     saida[m] = paleta[rot]
     return saida
+
+
+# ---------------------------------------------------------------- versão realçada (fiel à foto)
+
+def realcar(quadro_rgb, negro, k=config.K_ILUMINACAO, gama=getattr(config, "GAMA_REALCE", 1.6)):
+    """Quadro como um scanner: fundo branco, tinta escura, com os tons e as cores da foto.
+
+    Por canal c:  n_c = min(1, f_c / b_c), com o fundo b_c em duas passadas de média k×k
+    (a mesma correção de iluminação, feita em R, G e B). O fundo vira 1 (branco) e a tinta
+    fica abaixo de 1. Depois, esticamento de contraste (o 1% mais escuro vira 0) e a curva n^γ
+    (γ > 1), que escurecem a tinta sem mexer no branco.
+    No quadro negro a foto é invertida antes (giz claro vira tinta escura).
+    """
+    f = np.asarray(quadro_rgb, dtype=float)
+    if negro:
+        f = 255 - f
+    n = np.empty_like(f)
+    for c in range(3):
+        b1 = media_local(f[..., c], k)
+        b = media_local(np.maximum(f[..., c], b1), k)
+        n[..., c] = np.minimum(1.0, f[..., c] / (b + 1e-6))
+    if negro:  # giz quase sempre branco: o realce sai em tons de cinza
+        n[:] = n.mean(-1, keepdims=True)
+    # esticamento de contraste: o 1% mais escuro vira preto e o resto se espalha até o branco
+    lo = np.percentile(n.mean(-1), 1)
+    n = np.clip((n - lo) / max(1e-6, 1 - lo), 0, 1)
+    return (255 * n ** gama).astype(np.uint8)

@@ -8,7 +8,7 @@ from PIL import Image
 from . import config, ia
 from .geometria import ordenar_cantos, retangulo_destino, retificar
 from .preprocessamento import dilatar, sobel, suavizar, tons_de_cinza
-from .realce import (assimetria, binarizar_adaptativo, colorir_escrita, corrigir_iluminacao,
+from .realce import (assimetria, binarizar_adaptativo, colorir_escrita, corrigir_iluminacao, realcar,
                      e_quadro_negro, mascara_obstaculo)
 from .segmentacao import limpar_manchas, separar_blocos
 
@@ -80,6 +80,10 @@ def processar_foto(rgb, cantos=None, usar_ia=True, apagar_obstaculos=True, cores
     r["scan"] = (255 * (1 - limpa)).astype(np.uint8)  # escrita preta em fundo branco
     # mesma escrita, com a cor da caneta de cada letra (fundo branco)
     r["scan_cor"] = colorir_escrita(quadro_cor, limpa, r["quadro_negro"]) if cores else None
+    # versão realçada: fiel à foto (tons e cores), só com a luz corrigida e o contraste esticado
+    r["realcado"] = realcar(quadro_cor, r["quadro_negro"])
+    if r["obstaculo"] is not None:
+        r["realcado"][r["obstaculo"]] = 255   # a pessoa apagada também some daqui
     r["tempos"]["flood fill e blocos"] = t() - t0
     if not blocos:
         r["avisos"].append("Nenhum bloco de escrita encontrado.")

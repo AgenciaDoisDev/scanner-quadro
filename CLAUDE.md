@@ -53,6 +53,11 @@ automática de cantos (scanner/cantos.py) e as cores das canetas. Não acrescent
 - Quadro negro (realce.e_quadro_negro): mediana dos tons < 120 → negro; > 135 → branco; no meio
   decide a assimetria γ > 0. Só γ falhava quando o canto sugerido pegava uma faixa de parede.
   Não usar a média ("média < 100"): quadro verde iluminado passa de 100.
+- Resultado "Realçado" (padrão, realce.realcar, 03/12): luz corrigida por canal (f_c/b_c, fundo em duas
+  passadas), esticamento de contraste (1% mais escuro → 0) e curva n^1,6. Fica fiel à foto e bem mais
+  legível que a binarização em fotos de longe. "Limpo" = binarizado + cores (scan_cor).
+- Cantos arrastáveis (componentes/clique_foto, 03/12): a foto vai à tela uma vez; pontos em SVG por cima.
+  Nada pode aparecer/sumir ANTES da foto na página (o Streamlit recriaria a moldura).
 - Cores das canetas (realce.colorir_escrita): absorção por canal d = 1 − f/b no quadro branco,
   cor do próprio giz no negro; cada letra do flood fill vota (saturação média, matiz médio) e vira
   preto/azul/vermelho/verde/amarelo. SAT_MIN 0,30 (branco) e 0,55 (giz).

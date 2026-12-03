@@ -1,5 +1,6 @@
 """Interface do Scanner de Quadro com IA.  Rodar com:  streamlit run app.py"""
 import html
+import io
 import os
 
 import numpy as np
@@ -60,10 +61,16 @@ def resumir(dados, cantos, apagar=True):
     return ia.resumir_com_ia(r["claro"], r["blocos"])
 
 
-def largura(img):
-    """Largura em px para a imagem ficar com no máximo ALTURA_MAX de altura."""
+def largura(img, altura_max=ALTURA_MAX):
+    """Largura em px para a imagem ficar com no máximo `altura_max` de altura."""
     h, w = (img.height, img.width) if hasattr(img, "height") else np.asarray(img).shape[:2]
-    return max(160, int(ALTURA_MAX * w / h))
+    return max(160, int(altura_max * w / h))
+
+
+def png(img):
+    buf = io.BytesIO()
+    Image.fromarray(np.asarray(img)).save(buf, format="PNG")
+    return buf.getvalue()
 
 
 def plural(n, um, varios):
@@ -100,11 +107,8 @@ with st.container(border=True):
     else:
         arquivo = st.file_uploader("No celular, toque em “Browse files” e escolha a câmera ou a galeria.",
                                    type=["jpg", "jpeg", "png"])
-    o1, o2 = st.columns(2)
-    cores = o1.toggle("Manter as cores das canetas", value=True,
-                      help="Cada letra recebe a cor da caneta que a escreveu (preto, azul, vermelho, verde ou "
-                           "amarelo). Desligado, o scan sai em preto e branco.")
-    apagar = o2.toggle("Apagar pessoa na frente do quadro", value=True,
+    cores = True
+    apagar = st.toggle("Apagar pessoa na frente do quadro", value=True,
                        help="Só em quadro branco. A escrita que a pessoa tapava não aparece na foto, "
                             "então some junto.")
 
@@ -212,7 +216,14 @@ with st.container(border=True):
              ("Blocos de conteúdo", len(r["blocos"])),
              ("Tempo", f"{sum(r['tempos'].values()):.1f} s".replace(".", ","))])
 
-    c1, c2 = st.columns(2)
+    estilo_res = st.segmented_control(
+        "Estilo", ["Realçado", "Limpo"], default="Realçado", label_visibility="collapsed",
+        help="Realçado: fiel à foto, com fundo branco e tinta escura, mantendo tons e cores. "
+             "Limpo: só a escrita, binarizada pelo flood fill, com a cor de cada caneta.")
+    limpo = estilo_res == "Limpo"
+    final = scan if limpo else r["realcado"]
+
+    c1, c2 = st.columns([1, 1.6])
     original = Image.fromarray(r["original"])
     d = ImageDraw.Draw(original)
     cantos = [tuple(map(float, p)) for p in r["cantos"]]
@@ -220,15 +231,18 @@ with st.container(border=True):
     c1.markdown("**Antes**")
     c1.image(original, caption="Foto original, com os cantos marcados", width=largura(original))
     c2.markdown("**Depois**")
-    c2.image(scan, caption=plural(r["manchas_removidas"], "mancha removida", "manchas removidas")
-             + " · " + plural(len(r["blocos"]), "bloco de conteúdo", "blocos de conteúdo")
-             + (" · pessoa apagada" if r.get("obstaculo") is not None else ""), width=largura(scan))
+    legenda = ("Luz corrigida em cada canal de cor; tons e cores da foto mantidos" if not limpo else
+               plural(r["manchas_removidas"], "mancha removida", "manchas removidas")
+               + " · " + plural(len(r["blocos"]), "bloco de conteúdo", "blocos de conteúdo"))
+    if r.get("obstaculo") is not None:
+        legenda += " · pessoa apagada"
+    c2.image(final, caption=legenda, width=largura(final, 600))
 
     b1, b2 = st.columns(2)
-    b1.download_button("Baixar PDF do quadro", data=gerar_pdf(scan), file_name="quadro.pdf",
+    b1.download_button("Baixar PDF do quadro", data=gerar_pdf(final), file_name="quadro.pdf",
                        mime="application/pdf", icon=":material/picture_as_pdf:", width="stretch", type="primary")
-    b2.download_button("Baixar PDF em tons de cinza", data=gerar_pdf(r["claro"]), file_name="quadro_cinza.pdf",
-                       mime="application/pdf", icon=":material/picture_as_pdf:", width="stretch")
+    b2.download_button("Baixar imagem (PNG)", data=png(final), file_name="quadro.png",
+                       mime="image/png", icon=":material/image:", width="stretch")
 
 # ============================================================= 4. resumo da IA (só quando pedido)
 with st.container(border=True):
@@ -264,7 +278,7 @@ with st.container(border=True):
 
             # baixar em PDF ou copiar o resumo
             e1, e2 = st.columns(2)
-            e1.download_button("Baixar resumo (PDF)", data=pdf_do_resumo(resultado, scan),
+            e1.download_button("Baixar resumo (PDF)", data=pdf_do_resumo(resultado, final),
                                file_name="resumo-da-aula.pdf", mime="application/pdf",
                                icon=":material/picture_as_pdf:", width="stretch")
             with e2:
