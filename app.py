@@ -134,6 +134,9 @@ barra_etapas(2, barra)
 LARG_TELA = 1000
 escala = LARG_TELA / larg
 chave_foto = hash(dados)
+# valores padrão: uma sessão aberta numa versão anterior do app pode não ter algum deles
+for nome_estado, padrao in (("versao", 0), ("pontos", []), ("sugerido", False)):
+    st.session_state.setdefault(nome_estado, padrao)
 if st.session_state.get("foto") != chave_foto:
     st.session_state.foto = chave_foto
     st.session_state.versao = st.session_state.get("versao", 0) + 1
