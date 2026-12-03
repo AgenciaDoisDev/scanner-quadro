@@ -3,9 +3,39 @@ import html
 import io
 import os
 
+import hashlib
+import importlib
+import sys
+
 import numpy as np
 import streamlit as st
 from PIL import Image, ImageDraw
+
+# Ao receber uma atualização, o Streamlit Cloud reroda este arquivo mas pode manter na memória
+# versões antigas dos módulos do sistema (já deu AttributeError e ValueError por isso). Se algum
+# arquivo mudou, recarrega todos, na ordem das dependências.
+_MODULOS = ["scanner.config", "scanner.preprocessamento", "scanner.geometria", "scanner.segmentacao",
+            "scanner.realce", "scanner.cantos", "scanner.captura", "scanner.ia", "scanner.pipeline",
+            "componentes.visual", "componentes.clique_foto", "componentes.copiar", "componentes.resumo_pdf"]
+
+
+def _recarregar_se_mudou():
+    raiz = os.path.dirname(os.path.abspath(__file__))
+    assinatura = hashlib.md5()
+    for nome in _MODULOS:
+        caminho = os.path.join(raiz, *nome.split("."))
+        caminho = caminho + ".py" if os.path.exists(caminho + ".py") else os.path.join(caminho, "__init__.py")
+        with open(caminho, "rb") as arq:
+            assinatura.update(arq.read())
+    assinatura = assinatura.hexdigest()
+    if sys.modules.get("_scanner_assinatura") != assinatura:
+        for nome in _MODULOS:
+            if nome in sys.modules:
+                importlib.reload(sys.modules[nome])
+        sys.modules["_scanner_assinatura"] = assinatura
+
+
+_recarregar_se_mudou()
 
 from componentes.clique_foto import clique_foto, foto_para_tela
 from componentes.copiar import botao_copiar
