@@ -34,6 +34,9 @@ except Exception:  # sem arquivo de secrets: tudo bem
 
 st.set_page_config(page_title="Scanner de Quadro com IA", page_icon=":material/document_scanner:", layout="wide")
 st.title(":material/document_scanner: Scanner de Quadro com IA")
+# imagens nunca passam da largura da coluna (no celular a largura em px fica maior que a tela)
+st.markdown("<style>[data-testid='stImageContainer'] {max-width: 100% !important;} [data-testid='stImageContainer'] img {height: auto !important;}</style>",
+            unsafe_allow_html=True)
 st.caption("Projeto A3 — Estruturas Matemáticas e Computação Gráfica · UNIFACS 2026.2")
 
 # A escolha da foto fica no topo da página (não na barra lateral): no celular a barra
