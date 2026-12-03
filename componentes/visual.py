@@ -1,5 +1,6 @@
 """Visual do app: estilo (CSS), cabeçalho, barra de etapas e títulos de seção."""
 import html
+import pathlib
 
 import streamlit as st
 
@@ -16,11 +17,9 @@ CSS = """
 
   /* cabeçalho */
   .sq-hero { display: flex; align-items: center; gap: 18px; margin-bottom: 6px; }
-  .sq-logo { width: 58px; height: 58px; flex: none; border-radius: 16px;
-             background: linear-gradient(140deg, #FF4B4B 0%, #FF8A4B 100%);
-             display: flex; align-items: center; justify-content: center;
-             box-shadow: 0 8px 24px rgba(255, 75, 75, .28); }
-  .sq-logo svg { width: 32px; height: 32px; fill: #fff; }
+  .sq-logo { width: 60px; height: 60px; flex: none; border-radius: 16px;
+             box-shadow: 0 8px 26px rgba(255, 90, 75, .30); }
+  .sq-logo svg { width: 100%; height: 100%; display: block; }
   .sq-titulo { font-size: 2.05rem !important; font-weight: 700; line-height: 1.1 !important; color: #F2F3F5; margin: 0 !important; }
   .sq-sub { color: #9AA0AE; font-size: .98rem; margin-top: 4px; }
   .sq-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
@@ -77,8 +76,7 @@ CSS = """
 </style>
 """
 
-LOGO = ('<svg viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1v3h2V5h2V3zm13 0h-3v2h2v2h2V4a1 1 0 0 0-1-1zM5 17H3v3'
-        'a1 1 0 0 0 1 1h3v-2H5v-2zm16 0h-2v2h-2v2h3a1 1 0 0 0 1-1v-3zM7 8h10v2H7V8zm0 3h10v2H7v-2zm0 3h6v2H7v-2z"/></svg>')
+LOGO = (pathlib.Path(__file__).with_name("logo.svg")).read_text(encoding="utf-8")  # quadro torto, cantos, scanner e brilho da IA
 
 ETAPAS = ["Foto do quadro", "Cantos", "Quadro tratado", "Resumo com IA"]
 

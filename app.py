@@ -35,7 +35,7 @@ try:
 except Exception:  # sem arquivo de secrets: tudo bem
     pass
 
-st.set_page_config(page_title="Scanner de Quadro com IA", page_icon=":material/document_scanner:", layout="wide")
+st.set_page_config(page_title="Scanner de Quadro com IA", page_icon=os.path.join(os.path.dirname(os.path.abspath(__file__)), "componentes", "logo.png"), layout="wide")
 estilo()
 cabecalho()
 barra = st.empty()          # barra de etapas, atualizada conforme o aluno avança
