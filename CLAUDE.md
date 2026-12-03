@@ -60,7 +60,8 @@ automática de cantos (scanner/cantos.py) e as cores das canetas. Não acrescent
 - Pessoa/objeto na frente (realce.mascara_obstaculo, 27/11): só em quadro BRANCO; média numa janela
   de (menor lado)/12 < 0,6 · P90 → apaga a tinta ali (+31 px). Em quadro negro o reflexo vira falso
   positivo, por isso fica desligado. Densidade de tinta na binária NÃO separa pessoa de letra grande.
-- Streamlit para a interface (abre no navegador, inclusive no celular). Sem barra lateral e sem abas
+- Streamlit para a interface (abre no navegador, inclusive no celular). Visual em componentes/visual.py
+  (CSS, cabeçalho, barra de 4 etapas, cartões por seção) e tema em .streamlit/config.toml. Sem barra lateral e sem abas
   de etapas nem bloco de cálculos: as imagens e os números de cada etapa ficam nos slides.
   O resumo da IA: "Baixar resumo (PDF)" (componentes/resumo_pdf.py, fpdf2, símbolos trocados por
   texto latino) e "Copiar resumo" (componentes/copiar.py, Clipboard API com fallback execCommand).

@@ -1,0 +1,17 @@
+# Visual do app (cores iguais às da apresentação)
+[theme]
+base = "dark"
+primaryColor = "#FF4B4B"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#1A1C24"
+textColor = "#F2F3F5"
+borderColor = "#2A2E38"
+baseRadius = "0.75rem"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false
+
+[browser]
+gatherUsageStats = false
