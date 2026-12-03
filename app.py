@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 from componentes.clique_foto import clique_foto, foto_para_tela
 from componentes.copiar import botao_copiar
 from componentes.resumo_pdf import pdf_do_resumo
-from componentes.visual import barra_etapas, cabecalho, estilo, numeros, rodape, secao
+from componentes.visual import barra_etapas, cabecalho, estilo, numeros, secao
 
 from scanner.captura import carregar
 from scanner.cantos import sugerir_cantos
@@ -118,7 +118,6 @@ with st.container(border=True):
                             "então some junto.")
 
 if arquivo is None:
-    rodape()
     st.stop()
 
 dados = arquivo.read()
@@ -201,7 +200,6 @@ with st.container(border=True):
                    icon=":material/auto_awesome:")
 
 if len(pontos) < 4:
-    rodape()
     st.stop()
 
 try:
@@ -296,5 +294,3 @@ with st.container(border=True):
                                icon=":material/picture_as_pdf:", width="stretch")
             with e2:
                 botao_copiar(texto_do_resumo(resultado))
-
-rodape()

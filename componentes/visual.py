@@ -77,8 +77,6 @@ CSS = """
   .sq-conceito span { color: #C9CDD6; font-size: .9rem; }
   @media (max-width: 640px) { .sq-conceitos { grid-template-columns: 1fr; } }
 
-  .sq-rodape { color: #6B7180; font-size: .8rem; text-align: center; margin-top: 36px; }
-  .sq-rodape a { color: #9AA0AE; }
 </style>
 """
 
@@ -122,9 +120,3 @@ def numeros(itens):
     st.markdown('<div class="sq-numeros">' + "".join(
         f'<div class="sq-num"><span>{html.escape(str(a))}</span><b>{html.escape(str(b))}</b></div>' for a, b in itens)
         + "</div>", unsafe_allow_html=True)
-
-
-def rodape():
-    st.markdown('<div class="sq-rodape">Projeto A3 · Estruturas Matemáticas e Computação Gráfica · UNIFACS 2026.2 · '
-                '<a href="https://github.com/AgenciaDoisDev/scanner-quadro" target="_blank">código no GitHub</a></div>',
-                unsafe_allow_html=True)
