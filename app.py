@@ -234,37 +234,3 @@ else:
                            icon=":material/picture_as_pdf:", width="stretch")
         with e2:
             botao_copiar(texto_do_resumo(resultado))
-
-# ------------------------------------------------------------- cálculos desta foto
-# As imagens de cada etapa ficam nos slides; aqui só os números, calculados na hora.
-st.divider()
-with st.expander("Cálculos desta foto: matriz H, assimetria γ e flood fill", icon=":material/calculate:"):
-    # Os números abaixo são calculados na hora, para a foto enviada.
-    st.markdown("**1. Homografia** — sistema 8×8 (A h = b) resolvido por eliminação de Gauss")
-    st.code(np.array2string(r["H"], precision=5, suppress_small=True), language=None)
-    H = r["H"]
-    linhas_h = []
-    for nome_c, (x, y) in zip(["sup-esq", "sup-dir", "inf-dir", "inf-esq"], r["cantos"]):
-        xw, yw, w = H @ np.array([x, y, 1.0])                 # coordenadas homogêneas
-        linhas_h.append({"canto": nome_c, "na foto (x, y)": f"({x:.0f}, {y:.0f})",
-                         "H·[x, y, 1]ᵀ": f"({xw:.1f}, {yw:.1f}, {w:.4f})",
-                         "dividido por w": f"({xw / w:.1f}, {yw / w:.1f})"})
-    st.table(linhas_h)
-    st.caption(f"Cada canto vai para um canto do retângulo de {r['scan'].shape[1]} × "
-               f"{r['scan'].shape[0]} px. O warp inverso usa H⁻¹ para cada pixel do resultado.")
-
-    st.markdown("**2. Quadro branco ou negro** — assimetria dos tons")
-    st.latex(r"\gamma = \frac{E[(f-\mu)^3]}{\sigma^3} = " + f"{r['gamma']:+.2f}")
-    st.caption("γ < 0: a escrita é a cauda escura (quadro branco). γ > 0: cauda clara "
-               f"(quadro negro). Resultado: quadro {'negro' if r['quadro_negro'] else 'branco'}.")
-
-    n, L = r["n_tinta"], r["componentes"]
-    st.markdown("**3. Flood fill** — Teorema 3 (custo da recorrência)")
-    st.latex(rf"T = \sum_{{i=1}}^{{L}} (4\,n_i + 1) = 4n + L = 4 \cdot {n} + {L} = {4 * n + L}")
-    st.caption(f"{n} pixels de escrita em {L} componentes conexas (vizinhança-4). Pelo Teorema 3, "
-               f"a rotulação fez {4 * n + L} chamadas FF(p, V); o teste test_flood_fill_custo_4n_mais_1 "
-               f"confere a fórmula contando as chamadas. {r['manchas_removidas']} componentes saíram "
-               "como manchas.")
-
-    st.markdown("**Tempo de cada etapa**")
-    st.table({"etapa": list(r["tempos"]), "segundos": [f"{v:.2f}" for v in r["tempos"].values()]})

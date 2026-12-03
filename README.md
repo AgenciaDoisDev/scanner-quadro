@@ -42,9 +42,6 @@ a recria (precisa do OpenCV, que está em `requirements-dev.txt`). Há mais 16 f
    na frente de um quadro branco.
 5. O botão "Gerar resumo da aula com IA" pede tema, resumo e explicação (precisa da chave no `.env`).
    O resumo pode ser baixado em PDF (com a imagem do quadro tratado) ou copiado com um clique.
-6. "Cálculos desta foto" mostra os números da foto enviada: a matriz H levando cada canto ao
-   retângulo, a assimetria γ que decide quadro branco ou negro e a contagem do flood fill pelo
-   Teorema 3 (4n + L chamadas). As imagens de cada etapa estão na apresentação.
 
 Se os cantos ficarem alinhados (det A = 0) ou formarem um quadro minúsculo, o app avisa
 e pede para marcar de novo.

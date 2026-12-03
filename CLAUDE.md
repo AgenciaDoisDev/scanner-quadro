@@ -54,7 +54,7 @@ automática de cantos nem regras elaboradas sem o grupo pedir.
   de (menor lado)/12 < 0,6 · P90 → apaga a tinta ali (+31 px). Em quadro negro o reflexo vira falso
   positivo, por isso fica desligado. Densidade de tinta na binária NÃO separa pessoa de letra grande.
 - Streamlit para a interface (abre no navegador, inclusive no celular). Sem barra lateral e sem abas
-  de etapas (as imagens das etapas ficam nos slides); "Cálculos desta foto" é um expander no fim.
+  de etapas nem bloco de cálculos: as imagens e os números de cada etapa ficam nos slides.
   O resumo da IA: "Baixar resumo (PDF)" (componentes/resumo_pdf.py, fpdf2, símbolos trocados por
   texto latino) e "Copiar resumo" (componentes/copiar.py, Clipboard API com fallback execCommand).
 - IA via SDK `anthropic` (ANTHROPIC_API_KEY no .env; modelo em MODELO_IA). Uma chamada só,
