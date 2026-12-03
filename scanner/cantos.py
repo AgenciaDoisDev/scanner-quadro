@@ -10,7 +10,7 @@ e fica o que tem mais borda de verdade sobre os 4 lados.
   3. Cantos: interseção de duas retas = sistema 2×2, resolvido pela mesma eliminação de Gauss
      da homografia.
   4. Nota de cada quadrilátero = (fração dos lados sobre bordas)² · √(área / área da foto)
-     · √(fração do interior com o mesmo tom de fundo).
+     · √(fração do interior com a mesma cor de fundo).
 """
 import itertools
 
@@ -102,9 +102,9 @@ def area(q):
 
 
 def uniformidade(fundo, q):
-    """Fração do interior do quadrilátero q com o mesmo tom de fundo (o quadro é liso;
-    parede, chão e móveis, não). `fundo` é a média local de uma cópia bem pequena da foto."""
-    alt, larg = fundo.shape
+    """Fração do interior do quadrilátero q com a mesma cor de fundo (o quadro é liso; parede,
+    chão e móveis, não). `fundo`: média local (em cada canal) de uma cópia bem pequena da foto."""
+    alt, larg = fundo.shape[:2]
     yy, xx = np.mgrid[0:alt, 0:larg]
     dentro = np.ones((alt, larg), bool)
     for n in range(4):  # ponto dentro do polígono convexo: mesmo lado de todas as arestas
@@ -113,18 +113,28 @@ def uniformidade(fundo, q):
     if dentro.sum() < 20:
         return 0.0
     v = fundo[dentro]
+    if v.ndim == 2:   # colorido: distância de cor até a cor mediana do interior
+        return float((np.linalg.norm(v - np.median(v, axis=0), axis=-1) < config.TOM_IGUAL * 1.4).mean())
     return float((np.abs(v - np.median(v)) < config.TOM_IGUAL).mean())
 
 
-def sugerir_cantos(cinza):
-    """Devolve os 4 cantos sugeridos (em pixels da foto original) ou None se não achar."""
-    f, e = reduzir(np.asarray(cinza, dtype=float), config.LADO_CANTOS)
+def sugerir_cantos(foto):
+    """Devolve os 4 cantos sugeridos (em pixels da foto original) ou None se não achar.
+    `foto`: colorida (melhor: a cor ajuda a separar quadro e parede) ou em tons de cinza."""
+    foto = np.asarray(foto, dtype=float)
+    rgb = foto if foto.ndim == 3 else np.repeat(foto[..., None], 3, axis=2)
+    cinza = rgb @ np.array([0.299, 0.587, 0.114])
+    f, e = reduzir(cinza, config.LADO_CANTOS)
     bordas = (sobel(suavizar(f)) > config.LIMIAR_BORDA).astype(np.uint8)
     if bordas.sum() < 50:
         return None
     perto = dilatar(bordas, 5) > 0
     pequena, e2 = reduzir(f, 120)
     fundo = media_local(pequena, 5)
+    # a cor separa melhor o quadro da parede do que só o cinza
+    pequena_rgb = np.asarray(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).resize(
+        (pequena.shape[1], pequena.shape[0]), Image.BILINEAR), dtype=float)
+    fundo = np.stack([media_local(pequena_rgb[..., c], 5) for c in range(3)], -1)
     acc, thetas, diag = hough(bordas)
     hs = melhores_retas(acc, thetas, diag, config.N_RETAS, horizontal=True)
     vs = melhores_retas(acc, thetas, diag, config.N_RETAS, horizontal=False)

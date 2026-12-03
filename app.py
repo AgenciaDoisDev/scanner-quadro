@@ -14,7 +14,6 @@ from componentes.visual import barra_etapas, cabecalho, estilo, numeros, rodape,
 
 from scanner.captura import carregar
 from scanner.cantos import sugerir_cantos
-from scanner.preprocessamento import tons_de_cinza
 from scanner import ia
 from scanner.pipeline import CantosInvalidos, gerar_pdf, processar_foto
 
@@ -45,7 +44,7 @@ barra_etapas(1, barra)
 @st.cache_data(show_spinner=False)
 def sugerir(dados):
     """Cantos sugeridos pela transformada de Hough (scanner/cantos.py), ou None."""
-    return sugerir_cantos(tons_de_cinza(carregar(dados)))
+    return sugerir_cantos(carregar(dados))   # colorida: a cor ajuda a separar quadro e parede
 
 
 VERSAO_PIPELINE = 3  # aumente quando o resultado de processar_foto mudar: o cache antigo deixa de valer

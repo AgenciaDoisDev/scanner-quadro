@@ -48,8 +48,10 @@ automática de cantos (scanner/cantos.py) e as cores das canetas. Não acrescent
   `geometria.ordenar_cantos` aceita qualquer ordem. Botão "usar a foto inteira" para closes.
   A detecção automática por Hough foi removida em 11/11 para simplificar.
 - Sugestão de cantos (scanner/cantos.py, 02/12): Sobel → Hough → 12+12 retas (+ bordas da foto) →
-  quadriláteros por interseção (Gauss 2×2) → nota = apoio² · √área · √uniformidade do fundo.
-  Acerta 10/12 fotos com gabarito; o aluno confere e pode refazer ("Limpar pontos").
+  quadriláteros por interseção (Gauss 2×2) → nota = apoio² · √área · √uniformidade da COR do fundo.
+  Acerta 11/13 fotos com gabarito; o aluno confere e arrasta os cantos. Testado em 03/12 e descartado:
+  região do quadro por flood fill (por cor e com bordas como barreira) — a escrita quebra a região
+  e a nota piorou (6/13).
 - Quadro negro (realce.e_quadro_negro): mediana dos tons < 120 → negro; > 135 → branco; no meio
   decide a assimetria γ > 0. Só γ falhava quando o canto sugerido pegava uma faixa de parede.
   Não usar a média ("média < 100"): quadro verde iluminado passa de 100.

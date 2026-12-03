@@ -268,3 +268,17 @@ def test_realce_deixa_fundo_branco_e_mantem_a_cor():
     assert r[:80].min() > 225 and r[120:].min() > 225                           # fundo branco dos dois lados
     tinta = r[96:100, 30:270].reshape(-1, 3).mean(0)
     assert tinta[2] > tinta[0] + 60 and tinta.mean() < 170                       # azul e escuro
+
+
+def test_sugere_cantos_em_foto_colorida():
+    """Quadro branco numa parede amarela clara, com um armário marrom embaixo."""
+    from scanner.cantos import sugerir_cantos
+    img = np.zeros((600, 800, 3), np.uint8); img[:] = (225, 205, 120)          # parede amarela
+    cantos = np.array([[150, 100], [660, 120], [650, 430], [140, 410]])
+    cv2.fillPoly(img, [cantos.astype(np.int32)], (232, 232, 228))
+    cv2.polylines(img, [cantos.astype(np.int32)], True, (90, 90, 90), 4)      # moldura
+    for y in range(160, 380, 45):
+        cv2.line(img, (200, y), (560, y + 6), (30, 60, 160), 3)               # escrita azul
+    img[470:] = (110, 70, 40)                                                 # armário
+    achados = sugerir_cantos(img)
+    assert achados is not None and np.abs(achados - cantos).max() <= 10
