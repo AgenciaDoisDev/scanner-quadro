@@ -29,7 +29,7 @@ CSS = """
   .sq-tag b { color: #FF4B4B; font-weight: 700; }
 
   /* barra de etapas */
-  .sq-etapas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 22px; }
+  .sq-etapas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 22px 0 22px; }
   .sq-etapa { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
               border: 1px solid #2A2E38; background: #13161D; color: #7D8394; font-size: .9rem; }
   .sq-etapa .n { width: 26px; height: 26px; flex: none; border-radius: 50%; display: flex;
@@ -88,12 +88,10 @@ def estilo():
 
 
 def cabecalho():
-    tags = ["<b>Pilar 1</b> Homografia", "<b>Pilar 1</b> Convolução", "<b>Pilar 2</b> Flood fill", "Resumo com IA"]
     st.markdown(
         f"""<div class="sq-hero"><div class="sq-logo">{LOGO}</div><div>
         <p class="sq-titulo">Scanner de Quadro</p>
-        <div class="sq-sub">Fotografe o quadro da aula e receba ele reto, limpo e resumido.</div></div></div>
-        <div class="sq-tags">{''.join(f'<span class="sq-tag">{t}</span>' for t in tags)}</div>""",
+        <div class="sq-sub">Fotografe o quadro da aula e receba ele reto, limpo e resumido.</div></div></div>""",
         unsafe_allow_html=True)
 
 
