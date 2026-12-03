@@ -42,7 +42,7 @@ def pdf_do_resumo(resultado, quadro=None):
 
     pdf.set_font("Helvetica", "B", 9)
     pdf.set_text_color(255, 75, 75)
-    pdf.cell(0, 6, latino("RESUMO DA AULA · SCANNER DE QUADRO COM IA"), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 6, latino("RESUMO DA AULA · BOARDSCAN"), new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(20, 20, 20)
     pdf.set_font("Helvetica", "B", 17)
     pdf.multi_cell(0, 8, latino(n["tema"]), new_x="LMARGIN", new_y="NEXT")
@@ -98,5 +98,5 @@ def pdf_do_resumo(resultado, quadro=None):
     pdf.ln(4)
     pdf.set_font("Helvetica", "I", 8)
     pdf.set_text_color(130, 130, 130)
-    pdf.cell(0, 5, latino(f"Gerado em {datetime.now():%d/%m/%Y %H:%M} pelo Scanner de Quadro com IA."))
+    pdf.cell(0, 5, latino(f"Gerado em {datetime.now():%d/%m/%Y %H:%M} pelo BoardScan."))
     return bytes(pdf.output())

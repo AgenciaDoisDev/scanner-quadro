@@ -9,7 +9,7 @@ Projeto A3 da disciplina **Estruturas Matemáticas e Computação Gráfica** (UN
 Professores: Alberlan Lopes, Inácio Borges, Norberto Maciel.
 Grupo: Artur Jansen Almeida de Souza, Davi Jansen Almeida de Souza, Luiz Henrique Figueredo Santos.
 
-**Tema: Scanner de Quadro com IA.** O aluno fotografa o quadro da aula (torta, com reflexo,
+**Tema: Scanner de Quadro com IA.** Nome do app (03/12): **BoardScan**. O aluno fotografa o quadro da aula (torta, com reflexo,
 sombra e manchas). O sistema endireita o quadro (homografia), corrige a iluminação, binariza,
 remove manchas e separa o conteúdo em blocos (flood fill) e, no fim, uma IA gera tema, resumo
 e explicação da aula. A IA é módulo complementar: a nota vem do pipeline visual e da matemática.

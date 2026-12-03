@@ -1,4 +1,4 @@
-# Scanner de Quadro com IA
+# BoardScan · Scanner de Quadro com IA
 
 Projeto A3 — Estruturas Matemáticas e Computação Gráfica (UNIFACS, 2026.2)
 Artur Jansen Almeida de Souza · Davi Jansen Almeida de Souza · Luiz Henrique Figueredo Santos

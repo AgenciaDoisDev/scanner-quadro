@@ -92,7 +92,7 @@ def estilo():
 def cabecalho():
     st.markdown(
         f"""<div class="sq-hero"><div class="sq-logo">{LOGO}</div><div>
-        <p class="sq-titulo">Scanner de Quadro</p>
+        <p class="sq-titulo">BoardScan</p>
         <div class="sq-sub">Fotografe o quadro da aula e receba ele reto, limpo e resumido.</div></div></div>""",
         unsafe_allow_html=True)
 

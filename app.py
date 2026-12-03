@@ -1,4 +1,4 @@
-"""Interface do Scanner de Quadro com IA.  Rodar com:  streamlit run app.py"""
+"""Interface do BoardScan (Scanner de Quadro com IA).  Rodar com:  streamlit run app.py"""
 import html
 import io
 import os
@@ -64,7 +64,7 @@ try:
 except Exception:  # sem arquivo de secrets: tudo bem
     pass
 
-st.set_page_config(page_title="Scanner de Quadro com IA", page_icon=os.path.join(os.path.dirname(os.path.abspath(__file__)), "componentes", "logo.png"), layout="wide")
+st.set_page_config(page_title="BoardScan · Scanner de quadro com IA", page_icon=os.path.join(os.path.dirname(os.path.abspath(__file__)), "componentes", "logo.png"), layout="wide")
 estilo()
 cabecalho()
 barra = st.empty()          # barra de etapas, atualizada conforme o aluno avança
