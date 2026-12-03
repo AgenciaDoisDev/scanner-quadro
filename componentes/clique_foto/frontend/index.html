@@ -7,11 +7,18 @@
   <!-- Estilo embutido: a altura da foto já está certa no primeiro instante. -->
   <style>
     html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
-    img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+    #area { position: relative; }
+    img { display: block; width: 100%; height: auto; border-radius: 10px; user-select: none; -webkit-user-select: none; }
+    svg { position: absolute; left: 0; top: 0; cursor: crosshair; touch-action: none; }
+    .alca { cursor: grab; }
+    .alca:active { cursor: grabbing; }
   </style>
 </head>
 <body>
-  <img id="foto" draggable="false" alt="Foto do quadro: clique nos 4 cantos">
+  <div id="area">
+    <img id="foto" draggable="false" alt="Foto do quadro: marque e ajuste os 4 cantos">
+    <svg id="camada"></svg>
+  </div>
   <script src="./main.js"></script>
 </body>
 </html>

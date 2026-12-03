@@ -6,14 +6,13 @@ import numpy as np
 import streamlit as st
 from PIL import Image, ImageDraw
 
-from componentes.clique_foto import clique_foto
+from componentes.clique_foto import clique_foto, foto_para_tela
 from componentes.copiar import botao_copiar
 from componentes.resumo_pdf import pdf_do_resumo
 from componentes.visual import barra_etapas, cabecalho, estilo, numeros, rodape, secao
 
 from scanner.captura import carregar
 from scanner.cantos import sugerir_cantos
-from scanner.geometria import ordenar_cantos
 from scanner.preprocessamento import tons_de_cinza
 from scanner import ia
 from scanner.pipeline import CantosInvalidos, gerar_pdf, processar_foto
@@ -123,68 +122,71 @@ alt, larg = rgb.shape[:2]
 barra_etapas(2, barra)
 
 # ============================================================= 2. cantos
-# Os cliques ficam guardados na sessão; trocar de foto zera a lista.
+# Os pontos ficam na sessão; trocar de foto zera. "versao" muda quando o Python troca os pontos
+# (foto nova, desfazer, limpar), e só aí a tela substitui os pontos que tem.
+LARG_TELA = 1000
+escala = LARG_TELA / larg
 chave_foto = hash(dados)
 if st.session_state.get("foto") != chave_foto:
     st.session_state.foto = chave_foto
-    st.session_state.ultimo_clique = None
+    st.session_state.versao = st.session_state.get("versao", 0) + 1
     if modo == "Amostra de teste":
         st.session_state.pontos, st.session_state.sugerido = list(CANTOS_AMOSTRA), False
-    else:  # o sistema sugere os cantos; o aluno confere e, se precisar, refaz
-        with st.spinner("Procurando o quadro na foto…"):
-            sugestao = sugerir(dados)
+    else:  # o sistema sugere os cantos; o aluno confere e, se precisar, arrasta
+        sugestao = sugerir(dados)   # sem spinner: um elemento a mais aqui mudaria a posição da foto e a recriaria
         st.session_state.pontos = [] if sugestao is None else [tuple(map(float, p)) for p in sugestao]
         st.session_state.sugerido = sugestao is not None
-pontos = st.session_state.pontos
+
+
+def trocar_pontos(novos):
+    st.session_state.pontos = novos
+    st.session_state.versao += 1
+
+
+@st.cache_data(show_spinner=False, max_entries=4)
+def previa_jpeg(dados):
+    img = Image.fromarray(carregar(dados))
+    return foto_para_tela(img.resize((LARG_TELA, round(img.height * LARG_TELA / img.width))))
+
 
 with st.container(border=True):
-    secao(2, "Cantos do quadro", "Os 4 cantos definem a homografia que endireita o quadro. Clique em qualquer ordem.")
-    if st.session_state.get("sugerido") and len(pontos) == 4:
-        st.success("O sistema encontrou o quadro e sugeriu os cantos. Se estiverem errados, "
-                   "use “Limpar pontos” e clique nos 4 cantos.", icon=":material/auto_awesome:")
-    LARG_TELA = 1000
-    escala = LARG_TELA / larg
-    previa = Image.fromarray(rgb).resize((LARG_TELA, round(alt * escala)))
-    d = ImageDraw.Draw(previa)
-    pts = [(x * escala, y * escala) for x, y in pontos]
-    if len(pts) == 4:
-        pts = [tuple(p) for p in ordenar_cantos(pts)]
-        d.line(pts + [pts[0]], fill=(255, 75, 75), width=4)
-    for x, y in pts:
-        d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=(255, 75, 75), outline=(255, 255, 255), width=3)
+    secao(2, "Cantos do quadro", "Toque nos 4 cantos, em qualquer ordem, e arraste os pontos para ajustar.")
 
     # Numa tela grande a foto não pode ocupar a largura toda, senão fica mais alta que a tela e
     # não dá para ver os 4 cantos sem rolar (projetor). A largura vira uma fração que deixa a altura
     # da foto em ~40% da largura da página. No celular as colunas se empilham e a foto ocupa a tela.
-    # A chave muda com a foto: assim o componente começa vazio e não traz o clique da foto anterior.
     fracao = min(1.0, 0.40 * larg / alt)
     if fracao < 0.98:
         margem = (1 - fracao) / 2
         area_foto = st.columns([margem, fracao, margem])[1]
     else:
         area_foto = st.container()
+    # o que a tela mandou (marcou ou arrastou) entra antes de desenhar; resposta de versão antiga é ignorada
+    chave = f"cantos_{chave_foto}"
+    resposta = st.session_state.get(chave)
+    if resposta and resposta.get("versao") == st.session_state.versao:
+        st.session_state.pontos = [(x / escala, y / escala) for x, y in resposta["pontos"]]
+    pontos = st.session_state.pontos
     with area_foto:
-        clique = clique_foto(previa, key=f"cantos_{chave_foto}")
-    if clique and clique != st.session_state.ultimo_clique:
-        st.session_state.ultimo_clique = clique
-        if len(pontos) < 4:
-            f = larg / clique["width"]  # da imagem na tela para a foto original
-            pontos.append((clique["x"] * f, clique["y"] * f))
-            st.rerun()
+        clique_foto(previa_jpeg(dados), [(x * escala, y * escala) for x, y in pontos], st.session_state.versao, key=chave)
 
     c1, c2, c3 = st.columns(3)
     if c1.button("Desfazer último ponto", icon=":material/undo:", width="stretch", disabled=not pontos):
-        pontos.pop()
+        trocar_pontos(pontos[:-1])
         st.rerun()
     if c2.button("Limpar pontos", icon=":material/delete:", width="stretch", disabled=not pontos):
-        pontos.clear()
+        trocar_pontos([])
         st.rerun()
     if c3.button("Usar a foto inteira", icon=":material/fit_screen:", width="stretch"):
-        pontos[:] = [(0, 0), (larg - 1, 0), (larg - 1, alt - 1), (0, alt - 1)]
+        trocar_pontos([(0, 0), (larg - 1, 0), (larg - 1, alt - 1), (0, alt - 1)])
         st.rerun()
+    # mensagens ficam DEPOIS da foto: um elemento que aparece ou some antes dela a recriaria
     if len(pontos) < 4:
         falta = 4 - len(pontos)
         st.info("Falta 1 canto." if falta == 1 else f"Faltam {falta} cantos.", icon=":material/touch_app:")
+    elif st.session_state.get("sugerido"):
+        st.success("O sistema encontrou o quadro e sugeriu os cantos. Arraste um ponto se precisar ajustar.",
+                   icon=":material/auto_awesome:")
 
 if len(pontos) < 4:
     rodape()
